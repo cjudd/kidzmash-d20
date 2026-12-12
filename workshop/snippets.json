@@ -1,0 +1,133 @@
+{
+  "unit": "KidzMash 2027 \u00b7 Roll for Initiative: Build Your Own Digital D20",
+  "profile": "arduino-platformio",
+  "repo": "../../kidzmash-d20-workshop",
+  "repo_url": "github.com/cjudd/kidzmash-d20-workshop",
+  "snippets": [
+    {
+      "id": "blink",
+      "slide": 8,
+      "file": "sketches/01_blink/01_blink.ino",
+      "from": "const int LED_PIN",
+      "lines": "36-53",
+      "highlight_text": [
+        "WAIT_TIME = 500"
+      ]
+    },
+    {
+      "id": "button-loop",
+      "slide": 16,
+      "file": "sketches/02_button_led/02_button_led.ino",
+      "from": "void loop()",
+      "highlight_text": [
+        "== LOW"
+      ]
+    },
+    {
+      "id": "i2c-scan",
+      "slide": 21,
+      "file": "sketches/03_hello_kidzmash/03_hello_kidzmash.ino",
+      "from": "for (int address",
+      "highlight_text": [
+        "endTransmission() == 0"
+      ]
+    },
+    {
+      "id": "hello",
+      "slide": 22,
+      "file": "sketches/03_hello_kidzmash/03_hello_kidzmash.ino",
+      "from": "display.clearDisplay();",
+      "to": "display.display();",
+      "highlight_text": [
+        "println(\"KidzMash\")"
+      ]
+    },
+    {
+      "id": "roll",
+      "slide": 26,
+      "file": "sketches/04_roll_d20/04_roll_d20.ino",
+      "from": "int rollDie()",
+      "highlight_text": [
+        "int result = random(1, SIDES + 1);"
+      ]
+    },
+    {
+      "id": "crit",
+      "slide": 27,
+      "file": "sketches/04_roll_d20/04_roll_d20.ino",
+      "from": "void showCriticalLights",
+      "highlight_text": [
+        "result == SIDES"
+      ]
+    },
+    {
+      "id": "seed-const",
+      "slide": 31,
+      "file": "sketches/04_roll_d20/04_roll_d20.ino",
+      "from": "const bool SEED_DEMO",
+      "to": "const bool SEED_DEMO",
+      "highlight_text": [
+        "false"
+      ]
+    },
+    {
+      "id": "seed-setup",
+      "slide": 31,
+      "file": "sketches/04_roll_d20/04_roll_d20.ino",
+      "from": "bootloader_random_enable();",
+      "to": "  }"
+    },
+    {
+      "id": "dice-array",
+      "slide": 34,
+      "file": "sketches/05_dice_bag/05_dice_bag.ino",
+      "from": "const int DICE[]"
+    },
+    {
+      "id": "dice-type",
+      "slide": 34,
+      "file": "sketches/05_dice_bag/05_dice_bag.ino",
+      "from": "if (digitalRead(DIE_TYPE_BUTTON) == LOW)",
+      "highlight_text": [
+        "dieIndex = dieIndex + 1;"
+      ]
+    }
+  ],
+  "builds": [
+    {
+      "id": "blink",
+      "slide": 9,
+      "env": "01_blink",
+      "sketch": "sketches/01_blink/01_blink.ino",
+      "expect": "The blue light on the board blinks on and off every half second."
+    },
+    {
+      "id": "button",
+      "slide": 17,
+      "env": "02_button_led",
+      "sketch": "sketches/02_button_led/02_button_led.ino",
+      "expect": "The white LED is on only while you hold ROLL."
+    },
+    {
+      "id": "hello",
+      "slide": 23,
+      "env": "03_hello_kidzmash",
+      "sketch": "sketches/03_hello_kidzmash/03_hello_kidzmash.ino",
+      "expect": "The Serial Monitor shows 0x3C and the screen says Hello KidzMash."
+    },
+    {
+      "id": "roll",
+      "slide": 28,
+      "env": "04_roll_d20",
+      "sketch": "sketches/04_roll_d20/04_roll_d20.ino",
+      "expect": "Press ROLL: a number from 1 to 20 appears. White LED on a 20, blue on a 1."
+    },
+    {
+      "id": "dice-bag",
+      "slide": 35,
+      "env": "05_dice_bag",
+      "sketch": "sketches/05_dice_bag/05_dice_bag.ino",
+      "expect": "The dragon reveals KidzMash D20. DIE-TYPE picks D2 to D20 and ROLL rolls it."
+    }
+  ]
+}
