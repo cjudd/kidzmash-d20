@@ -11,7 +11,8 @@ Workshop-design workspace. Private: never copy these files into the handout repo
 - Audience: kids, first-time makers, ages 8–14 (UNCONFIRMED; ~4th-grade reading level); Dreyfus: novice
 - Length: 120 minutes wall clock, labs counted
 - Seats: 20 kits (1 per learner)
-- Learner computers: bring your own laptop (Windows/macOS/Chromebook mix possible: <confirm Chromebook policy>)
+- Learner computers: bring your own Windows or Mac laptop (listing says so). Chromebooks unsupported: Chris brings 2 loaners; beyond that, pair learners
+- Kits go home with each learner: handout repo needs a home-setup guide and take-home challenges
 - Learner tool: Arduino IDE <version, e.g. 2.3.x>, writing `.ino` sketches
 - Speaker authoring: PlatformIO in VS Code (same sketches)
 - Handout repo: https://github.com/cjudd/<handout-repo> (public; Arduino sketches + PlatformIO project)
