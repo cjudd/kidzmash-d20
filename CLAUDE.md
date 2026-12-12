@@ -4,7 +4,7 @@ Workshop-design workspace. Private: never copy these files into the handout repo
 
 ## Defaults
 - Context: kids workshop (slide-generator `contexts/kids-workshop.md`; live, hands-on)
-- Event: KidzMash, week of Jan 11 2027 (exact date/time: <TBD>)
+- Event: KidzMash, Friday Jan 15 2027, 9:30 AM
 - Title: Roll for Initiative: Build Your Own Digital D20
 - Sessionize summary: build and program an electronic dice roller (D4 to D20; workshop builds D2 to D20) with a microcontroller, OLED display and buttons; how code meets hardware, how buttons and displays work, how computers make random numbers. No prerequisites.
 - Speaker: Christopher Judd
@@ -36,7 +36,8 @@ Every outcome, build and sketch uses only this kit.
   - 0.91" OLED, SSD1306, 128×32, I2C address `0x3C` (first sketch runs an I2C scan to verify): SDA → GPIO 21, SCL → GPIO 22, VCC → 3V3, GND → GND
   - Push buttons ×2 (minimum): ROLL on GPIO 4, DIE-TYPE on GPIO 18 (GPIO 19 reserved for an optional third). Each GPIO → button → GND, `INPUT_PULLUP` (pressed reads `LOW`). Avoid GPIO 5 (strapping pin)
   - LEDs: white and blue, no resistors (Chris's practice; ~3 V forward voltage on 3.3 V GPIO is self-limiting). White = natural-20 "critical hit" on GPIO 25, blue = natural-1 on GPIO 26. LED anode (long leg) → GPIO, cathode → GND. Safety slide: never do this with red/green LEDs or on a 5 V board; use 220–330 Ω there
-  - Half-size (400-point) breadboard and jumper wires
+  - Half-size (400-point) breadboard and jumper wires (Chris test-fitting the board)
+  - Micro-USB to USB-A cable (USB-C laptops need an adapter)
   - Nothing else in the kit
 - Libraries: Adafruit SSD1306 (`adafruit/Adafruit SSD1306`) and Adafruit GFX (`adafruit/Adafruit GFX Library`); same names in the Arduino IDE Library Manager
 - Serial: 115200 baud
