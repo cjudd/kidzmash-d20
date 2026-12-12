@@ -8,7 +8,7 @@ Workshop-design workspace. Private: never copy these files into the handout repo
 - Title: Roll for Initiative: Build Your Own Digital D20
 - Sessionize summary: build and program an electronic dice roller (D4 to D20) with a microcontroller, OLED display and buttons; how code meets hardware, how buttons and displays work, how computers make random numbers. No prerequisites.
 - Speaker: Christopher Judd
-- Audience: kids, first-time makers, ages 8–14 (UNCONFIRMED; ~4th-grade reading level); Dreyfus: novice
+- Audience: kids and teens, first-time makers, ages 10–18 (confirmed); slides at ~5th-grade reading level; Dreyfus: novice. Wide range: every lab has 3 tiers (core / level up / boss level)
 - Length: 120 minutes wall clock, labs counted
 - Seats: 20 kits (1 per learner)
 - Learner computers: bring your own Windows or Mac laptop (listing says so). Chromebooks unsupported: Chris brings 2 loaners; beyond that, pair learners
