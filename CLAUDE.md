@@ -31,7 +31,7 @@ Every outcome, build and sketch uses only this kit.
 - Parts (per learner):
   - 0.91" OLED, SSD1306, 128×32, I2C address `0x3C` (assumed: confirm): SDA → GPIO 21, SCL → GPIO 22, VCC → 3V3, GND → GND
   - Push buttons ×2 (minimum): ROLL on GPIO 4, DIE-TYPE on GPIO 18 (GPIO 19 reserved for an optional third). Each GPIO → button → GND, `INPUT_PULLUP` (pressed reads `LOW`). Avoid GPIO 5 (strapping pin)
-  - LEDs: available in quantity <colors, resistor values, pins: TBD>
+  - LEDs: white and blue, no resistors (Chris's practice; ~3 V forward voltage on 3.3 V GPIO is self-limiting). White = natural-20 "critical hit" on GPIO 25, blue = natural-1 on GPIO 26. LED anode (long leg) → GPIO, cathode → GND. Safety slide: never do this with red/green LEDs or on a 5 V board; use 220–330 Ω there
   - Breadboard <size> and jumper wires
   - <anything else in the box: buzzer, LED, shake/tilt sensor? Only list it if it's really in the kit>
 - Libraries: Adafruit SSD1306 (`adafruit/Adafruit SSD1306`) and Adafruit GFX (`adafruit/Adafruit GFX Library`); same names in the Arduino IDE Library Manager
