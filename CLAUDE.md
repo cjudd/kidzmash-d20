@@ -6,7 +6,7 @@ Workshop-design workspace. Private: never copy these files into the handout repo
 - Context: kids workshop (slide-generator `contexts/kids-workshop.md`; live, hands-on)
 - Event: KidzMash, week of Jan 11 2027 (exact date/time: <TBD>)
 - Title: Roll for Initiative: Build Your Own Digital D20
-- Sessionize summary: build and program an electronic dice roller (D4 to D20) with a microcontroller, OLED display and buttons; how code meets hardware, how buttons and displays work, how computers make random numbers. No prerequisites.
+- Sessionize summary: build and program an electronic dice roller (D4 to D20; workshop builds D2 to D20) with a microcontroller, OLED display and buttons; how code meets hardware, how buttons and displays work, how computers make random numbers. No prerequisites.
 - Speaker: Christopher Judd
 - Audience: kids and teens, first-time makers, ages 10–18 (confirmed); slides at ~5th-grade reading level; Dreyfus: novice. Wide range: every lab has 3 tiers (core / level up / boss level)
 - Length: 120 minutes wall clock, labs counted
