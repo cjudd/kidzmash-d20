@@ -12,6 +12,9 @@ Workshop-design workspace. Private: never copy these files into the handout repo
 - Length: 120 minutes wall clock, labs counted
 - Seats: 20 kits (1 per learner)
 - Learner computers: bring your own Windows or Mac laptop (listing says so). Chromebooks unsupported: Chris brings 2 loaners; beyond that, pair learners
+- Parents required in the room, non-technical: each gets a printed co-pilot card (install, read wiring aloud, troubleshooting list)
+- Kids install Arduino IDE + ESP32 package + libraries on site; venue Wi-Fi is fine. Installs start at the door, overlapping the hook
+- Randomness: ESP32 hardware RNG (`random()` without `randomSeed()`); enable the entropy source at startup since Wi-Fi is off
 - Kits go home with each learner: handout repo needs a home-setup guide and take-home challenges
 - Learner tool: Arduino IDE 2.3.x (latest) with board package esp32 by Espressif 3.x, writing `.ino` sketches
 - Speaker authoring: PlatformIO in VS Code (same sketches)
