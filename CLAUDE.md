@@ -1,0 +1,44 @@
+# KidzMash · Roll for Initiative: Build Your Own Digital D20
+
+Workshop-design workspace. Private: never copy these files into the handout repo.
+
+## Defaults
+- Context: kids workshop (slide-generator `contexts/kids-workshop.md`; live, hands-on)
+- Event: KidzMash, week of Jan 11 2027 (exact date/time: <TBD>)
+- Title: Roll for Initiative: Build Your Own Digital D20
+- Sessionize summary: build and program an electronic dice roller (D4 to D20) with a microcontroller, OLED display and buttons; how code meets hardware, how buttons and displays work, how computers make random numbers. No prerequisites.
+- Speaker: Christopher Judd
+- Audience: kids, first-time makers, ages 8–14 (UNCONFIRMED; ~4th-grade reading level); Dreyfus: novice
+- Length: 120 minutes wall clock, labs counted
+- Seats: 20 kits (1 per learner)
+- Learner computers: bring your own laptop (Windows/macOS/Chromebook mix possible: <confirm Chromebook policy>)
+- Learner tool: Arduino IDE <version, e.g. 2.3.x>, writing `.ino` sketches
+- Speaker authoring: PlatformIO in VS Code (same sketches)
+- Handout repo: https://github.com/cjudd/<handout-repo> (public; Arduino sketches + PlatformIO project)
+- Handout local path: `../<handout-repo>`
+- Code profile: arduino-platformio (code-generator skill)
+- Model deck: infrared.pptx (KidzMash 2026, speaker's favourite)
+
+## Hardware
+Every outcome, build and sketch uses only this kit.
+
+- Board: NodeMCU ESP32 (NodeMCU-32S), 1 per learner
+  - PlatformIO: `platform = espressif32`, `board = nodemcu-32s`, `framework = arduino`
+  - Arduino IDE: board package "esp32 by Espressif", board "NodeMCU-32S"
+  - Logic level 3.3 V; on-board LED on GPIO 2
+  - USB-serial chip: <CP2102 or CH340: confirm; drives the laptop driver install>
+  - Pin rules: no buttons on GPIO 0, 2, 12 (boot pins); 34–39 are input-only with no pull-ups
+- Parts (per learner):
+  - 0.91" OLED, SSD1306, 128×32, I2C address `0x3C` (assumed: confirm): SDA → GPIO 21, SCL → GPIO 22, VCC → 3V3, GND → GND
+  - Push buttons ×<n, e.g. 2: ROLL and DIE-TYPE>, each GPIO → button → GND, `INPUT_PULLUP` (pressed reads `LOW`): GPIO <pins, e.g. 4, 5, 18>
+  - Breadboard <size> and jumper wires
+  - <anything else in the box: buzzer, LED, shake/tilt sensor? Only list it if it's really in the kit>
+- Libraries: Adafruit SSD1306 (`adafruit/Adafruit SSD1306`) and Adafruit GFX (`adafruit/Adafruit GFX Library`); same names in the Arduino IDE Library Manager
+- Serial: 115200 baud
+
+## How to work here
+- Brief → outline (one review, pedagogy plan + slide list together) → code-generator writes the sketches, wiring tables and hardware checklist → slide-generator builds the deck
+- Skills (from the expert-presenter plugin): pedagogy → slide-generator (+ code-generator) → personal-presentation-style
+- `pio run` can't run in a cloud session: Claude gives the local verify commands
+- Ask questions one at a time
+- Target: outline approved by Dec 23 2026
