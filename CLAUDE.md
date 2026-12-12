@@ -26,7 +26,7 @@ Every outcome, build and sketch uses only this kit.
   - PlatformIO: `platform = espressif32`, `board = nodemcu-32s`, `framework = arduino`
   - Arduino IDE: board package "esp32 by Espressif", board "NodeMCU-32S"
   - Logic level 3.3 V; on-board LED on GPIO 2
-  - USB-serial chip: unknown (marking unreadable). Plan for both CP2102 and CH340 drivers in setup and the pre-event email until confirmed
+  - USB-serial chip: WCH CH9102 (USB VID 0x1a86, PID 0x55d4; confirmed from Chris's Mac). macOS: built-in driver, port shows as `/dev/cu.usbmodem…`. Windows: usually auto-installs, otherwise WCH CH343SER driver; put the link in the pre-event email
   - Pin rules: no buttons on GPIO 0, 2, 12 (boot pins); 34–39 are input-only with no pull-ups
 - Parts (per learner):
   - 0.91" OLED, SSD1306, 128×32, I2C address `0x3C` (assumed: confirm): SDA → GPIO 21, SCL → GPIO 22, VCC → 3V3, GND → GND
