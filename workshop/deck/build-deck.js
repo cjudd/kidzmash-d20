@@ -234,12 +234,12 @@ Cut line: if setup overruns, Part 5's core shrinks to the D6 and the D20 and the
 ☐ Run the private hardware checklist (workshop/hardware-checklist.md) on one real kit; record the five seed-42 rolls for slide 31's notes.
 ☐ Handout page live at ${LINK} (GitHub Pages turned on for /docs).
 ☐ 20 printed co-pilot cards, one per seat.
-☐ A real d20 for the hook (slide 2). Demo dice bag powered and showing the dragon.
+☐ Demo dice bag powered, ready to power-cycle for the dragon intro (slide 2).
 ☐ Font: this deck uses JetBrains Mono NL for code. Install it from https://www.jetbrains.com/lp/mono/ (the NL files are in the download). Without it, code falls back to Consolas.
-☐ Images still to insert: slides 2, 3, 5 (ESP32 and OLED), 7, 18 (two), 32 (two).
+☐ Images still to insert: slides 2, 3, 5 (ESP32 and OLED), 7, 18 (two), 32.
 
 📝 TODO: Insert the photos marked IMAGE on slides 2, 3, 5, 7, 18 and 32, then check each one's alt text. Embed fonts (File → Options → Save → Embed fonts) and run the Accessibility Checker before presenting.`, "Opening");
-  s.addText("Build a dice bag that rolls with real electrical noise", { x: M, y: 3.75, w: 7.2, h: 1.0, fontFace: BODY,
+  s.addText("Code a dragon onto a tiny screen, then roll dice with it", { x: M, y: 3.75, w: 7.2, h: 1.0, fontFace: BODY,
     fontSize: 26, color: "FFFFFF", margin: 0, isTextBox: true, objectName: "Hook", valign: "top" });
   s.addText([{ text: "KidzMash 2027", options: { breakLine: true } }, { text: "Christopher Judd" }],
     { x: M, y: 5.4, w: 6, h: 0.9, fontFace: BODY, fontSize: 22, color: "D9E2E6", margin: 0, isTextBox: true, objectName: "Event and speaker" });
@@ -247,21 +247,21 @@ Cut line: if setup overruns, Part 5's core shrinks to the D6 and the D20 and the
     "The finished dice bag's screen: a pixel-art dragon next to the words KidzMash D20.");
 }
 { // 2 Hook
-  const s = content("", "Which one is really random?", `
-Hold up a real d20 in one hand and the finished dice bag in the other. Roll both a few times.
+  const s = content("", "Your code decides every dot on this screen", `
+Hold up the finished dice bag and power-cycle it so the room watches the dragon fly in, breathe fire and reveal "KidzMash D20".
 
-"One of these is plastic. One is a tiny computer. Which one is more random?" Take a few guesses, but don't answer yet: "By the end of today you'll know, and you'll have built the computer one."
+"This screen is 128 dots wide and 32 dots tall. Every dot you just saw, the dragon, the fire, the letters, lit up because a few lines of code said so. By the end of today, your code will draw on your own screen."
 
-❓ ASK: Thumbs up for the plastic die, thumbs down for the computer. (Most pick the plastic die. The surprise comes in Part 5: the ESP32 measures electrical noise, which nobody can predict.)
+❓ ASK: "If you could put anything on this screen, what would it be?" Take three answers and promise: "The boss-level quest lets you draw your own."
 
-💻 DEMO: Press ROLL a few times so the room sees the tumble and the white LED on a 20 if you get lucky. Then power-cycle it to show the dragon intro.
+💻 DEMO: Press ROLL a few times so the room sees the dice tumble and the white LED light on the highest number if you get lucky.
 
 ⏱️ TIME: 2 minutes.
 
-📝 TODO: Insert a photo of a real d20 next to the finished dice bag (alt text: "A plastic twenty-sided die beside the finished dice bag on a breadboard, its screen showing 20").`, "Opening");
-  imageFrame(s, "a real d20 next to the finished dice bag", { x: M, y: 1.75, w: 7.8, h: 5.2 });
-  oled(s, "roll20", { x: 8.75, y: 2.6, w: 4.0 }, "The dice bag's screen showing D20 and a big 20.");
-  label(s, "Plastic die or tiny computer?", { x: 8.75, y: 4.0, w: 4.0, h: 1.2, fs: 24, color: K.ink });
+📝 TODO: Insert a close-up photo of the finished dice bag with the dragon on its screen (alt text: "The finished dice bag on a breadboard, its small screen showing a pixel-art dragon breathing fire").`, "Opening");
+  imageFrame(s, "the finished dice bag with the dragon on its screen", { x: M, y: 1.75, w: 7.8, h: 5.2 });
+  oled(s, "dragon_title", { x: 8.75, y: 2.6, w: 4.0 }, "The dice bag's screen: a pixel-art dragon next to the words KidzMash D20.");
+  label(s, "128 × 32 tiny dots. Your code lights them.", { x: 8.75, y: 4.0, w: 4.0, h: 1.2, fs: 24, color: K.ink });
 }
 { // 3 Today you'll build + mission map
   const s = content("TODAY YOU'LL BUILD", "Five quests turn a bare board into a dice bag", `
@@ -277,7 +277,7 @@ Read the four lines aloud. Point at the strip: "This strip shows up again at the
   imageFrame(s, "the finished dice bag build", { x: M, y: 1.8, w: 5.6, h: 4.4 });
   s.addText("You'll be able to:", { x: 6.6, y: 1.85, w: 6.1, h: 0.5, fontFace: BODY, fontSize: 24, bold: true,
     color: K.deep, margin: 0, isTextBox: true, objectName: "Lead-in" });
-  bullets(s, ["Wire a screen, buttons and lights", "Upload code and change it", "Explain why a pressed button reads LOW",
+  bullets(s, ["Draw words and pictures on a tiny screen", "Wire buttons and lights, then upload code", "Explain why a pressed button reads LOW",
     "Find and fix a broken build"], { x: 6.6, y: 2.45, w: 6.1, h: 2.8 });
   s.addText(LINK, { x: 6.6, y: 5.55, w: 6.1, h: 0.45, fontFace: MONO, fontSize: 18, color: K.muted, margin: 0,
     isTextBox: true, objectName: "Handout link", hyperlink: { url: "https://" + LINK } });
@@ -742,7 +742,7 @@ Use the break to help anyone behind: load 04_roll_d20 on their board so they rej
   const s = content("PART 5 · PREDICT!", "Can a computer roll a fair die?", `
 "Computers follow instructions exactly. Same instructions, same answer, every time. So how can one roll a dice fairly?"
 
-❓ ASK: Thumbs up: "a computer can roll fairly". Thumbs down: "it's faking it". (Most say faking it. Both are partly right: some computer random is a math trick, and some comes from measuring real noise. The next two slides show both.)
+❓ ASK: Thumbs up: "a computer can roll fairly". Thumbs down: "it's faking it". (Most say faking it. Both are partly right: some computer random is a math trick, and the ESP32 also has a built-in random number maker that nobody can predict. The next two slides show both.)
 
 👥 PAIR-SHARE: (metacognition) "Tell your neighbour your guess and why. After the demo, check: what surprised you?"
 
@@ -759,9 +759,9 @@ Use the break to help anyone behind: load 04_roll_d20 on their board so they rej
 
 "randomSeed(42) switches to a math formula. Same starting number, the seed, same formula, same answers. It only looks random."
 
-"Now change it back to false and upload. Compare again." (Different numbers: the ESP32 is measuring real electrical noise again.)
+"Now change it back to false and upload. Compare again." (Different numbers: the chip is picking its own random numbers again.)
 
-❓ ASK: "Why did everyone get the same numbers?" (Same seed, same formula.) "Why are they different now?" (Real noise, nobody can predict it.)
+❓ ASK: "Why did everyone get the same numbers?" (Same seed, same formula.) "Why are they different now?" (The chip picks each number, and nobody can predict it.)
 
 ⚠️ WATCH OUT: Kids who leave SEED_DEMO on get the same rolls after every restart. The troubleshooting guide covers it.
 
@@ -774,35 +774,28 @@ Use the break to help anyone behind: load 04_roll_d20 on their board so they rej
     { x: 7.2, y: 1.95, w: 5.55, fs: 22, rowH: 0.7 }, [1.8, 0.75, 0.75, 0.75, 0.75, 0.75]);
   card(s, "WORD TO KNOW", [[{ text: "Seed", b: true }, { text: ": the starting number for a math-trick random" }]], { x: 7.2, y: 4.45, w: 5.55, h: 1.3, fs: 22 });
 }
-{ // 32 Two kinds of random (Chris's request)
-  const s = content("PART 5 · TWO KINDS OF RANDOM", "Random is either a math trick or measured noise", `
-"Here are both kinds in the real world."
+{ // 32 Minecraft seeds (Chris's request, kept light)
+  const s = content("PART 5 · RANDOM IN GAMES", "A seed makes the same world every time", `
+"You already know seeds from Minecraft. Type the same world seed and you get the same world, every mountain and cave. That's exactly what randomSeed(42) did to your dice."
 
-"Minecraft: type the same world seed and you get the same world, every mountain and cave. That's the math trick, exactly like randomSeed(42)."
+"Your dice bag uses no seed, so the chip picks a new number on every roll."
 
-"Cloudflare, a company that helps secure lots of websites, points a camera at a wall of about 100 lava lamps. The blobs never move the same way twice, so each photo becomes random numbers. That's measured noise."
+❓ ASK: "When do you WANT the same 'random' every time?" (Sharing a cool world with a friend.) "When do you NOT want it?" (Rolling dice in a game.)
 
-"Your ESP32 does the lava-lamp kind, inside the chip: it measures tiny electrical noise."
-
-❓ ASK: "Which kind do you want for a fair dice roll?" (Measured noise.) "Which kind do you want when you share a cool Minecraft world with a friend?" (The seed.)
-
-⏱️ TIME: 2 minutes.
+⏱️ TIME: 2 minutes. Keep it quick: the screen and the build are the stars of Part 5.
 
 📚 SOURCE: Minecraft Wiki, "Seed (level generation)": "Setting and reusing a seed from one world generates the same world." https://minecraft.fandom.com/wiki/Seed_(level_generation)
 
-📚 SOURCE: Cloudflare Learning Center, "How do lava lamps help with Internet encryption?": about 100 lava lamps in the lobby; a camera photographs them and the images seed Cloudflare's random number generator. https://www.cloudflare.com/learning/ssl/lava-lamp-encryption/
+📚 SOURCE: ESP32 Arduino core WMath.cpp: random() uses the chip's hardware random number generator (esp_random) unless randomSeed() was called. https://github.com/espressif/arduino-esp32/blob/master/cores/esp32/WMath.cpp
 
-📚 SOURCE: ESP32 Arduino core WMath.cpp: random() uses esp_random() (hardware) unless randomSeed() was called. https://github.com/espressif/arduino-esp32/blob/master/cores/esp32/WMath.cpp
-
-📝 TODO: Insert a Minecraft world screenshot (your own, from a seed you choose; alt text "A Minecraft world generated from a seed") and a photo of Cloudflare's lava lamp wall (Cloudflare press photo; check the licence; alt text "Cloudflare's lobby wall of lava lamps").`, "Part 5");
-  imageFrame(s, "Minecraft world from a seed", { x: M, y: 1.85, w: 5.9, h: 3.0 });
-  imageFrame(s, "Cloudflare's lava lamp wall", { x: 6.85, y: 1.85, w: 5.9, h: 3.0 });
-  s.addText([{ text: "Math trick", options: { bold: true, breakLine: true } }, { text: "Same seed, same world" }],
-    { x: M, y: 4.95, w: 5.9, h: 0.85, fontFace: BODY, fontSize: 24, color: K.ink, margin: 0, isTextBox: true, objectName: "Minecraft caption" });
-  s.addText([{ text: "Measured noise", options: { bold: true, breakLine: true } }, { text: "Lava blobs never repeat" }],
-    { x: 6.85, y: 4.95, w: 5.9, h: 0.85, fontFace: BODY, fontSize: 24, color: K.ink, margin: 0, isTextBox: true, objectName: "Lava lamp caption" });
-  card(s, "DO THIS", "Your ESP32 is the lava-lamp kind: it measures electrical noise.", { x: M, y: 5.9, w: 12.1, h: 0.8, fs: 22 });
-  label(s, "Sources: Minecraft Wiki \"Seed (level generation)\"; cloudflare.com/learning/ssl/lava-lamp-encryption", { x: M, y: 6.85, w: 12.1, h: 0.35, fs: 14, name: "Source" });
+📝 TODO: Insert a Minecraft world screenshot (your own, from a seed you choose; alt text "A Minecraft world generated from a seed").`, "Part 5");
+  imageFrame(s, "Minecraft world from a seed", { x: M, y: 1.85, w: 7.2, h: 4.0 });
+  s.addText([{ text: "Same seed", options: { bold: true, breakLine: true } }, { text: "Same world, every time" }],
+    { x: 8.25, y: 2.0, w: 4.5, h: 1.1, fontFace: BODY, fontSize: 26, color: K.ink, margin: 0, isTextBox: true, objectName: "Seed caption" });
+  s.addText([{ text: "No seed", options: { bold: true, breakLine: true } }, { text: "The chip picks something new" }],
+    { x: 8.25, y: 3.6, w: 4.5, h: 1.1, fontFace: BODY, fontSize: 26, color: K.ink, margin: 0, isTextBox: true, objectName: "No seed caption" });
+  card(s, "DO THIS", "Your dice bag uses no seed, so every roll is a surprise.", { x: M, y: 6.0, w: 12.1, h: 0.8, fs: 22 });
+  label(s, "Source: Minecraft Wiki \"Seed (level generation)\"", { x: M, y: 6.9, w: 12.1, h: 0.35, fs: 14, name: "Source" });
 }
 { // 33 Wiring DIE-TYPE
   const s = content("PART 5 · WIRING", "A second button picks the die", `
@@ -869,7 +862,7 @@ Thank the parents and co-pilots, the KidzMash organisers and volunteers.
 
 ⏱️ TIME: 4 minutes.`, "Wrap");
   bullets(s, ["You made a computer blink", "You read a button with a hidden resistor", "You talked to a screen over two wires",
-    "You rolled with real electrical noise", "You fixed your own bugs"], { x: M, y: 1.95, w: 7.0, h: 3.6, fs: 26 });
+    "You drew a dragon on your own screen", "You fixed your own bugs"], { x: M, y: 1.95, w: 7.0, h: 3.6, fs: 26 });
   oled(s, "dragon_title", { x: 7.9, y: 2.0, w: 4.85 }, "The finished dice bag's screen: dragon and KidzMash D20.");
   card(s, "BIG IDEA", "Gadgets aren't magic. You can build them.", { x: M, y: 5.75, w: 12.1, h: 1.1, fs: 28 });
 }
