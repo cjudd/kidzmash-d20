@@ -237,7 +237,7 @@ function wiring(s, p, box, alt) {
     return [x + (px - vx) * w / vw, y + (py - vy) * h / vh]; } };
 }
 // Arrow from the end of a code line to a pin on the breadboard drawing (Chris's Button & LED style).
-function pinArrow(s, cb, line, wb, pin) {
+function pinArrow(s, cb, line, wb, pin, target = pin) {
   const txt = cb.lines[line - 1], col = txt.lastIndexOf(pin);
   const y1 = cb.y + cb.pad + (line - 0.5) * cb.lh;
   s.addShape(pres.shapes.RECTANGLE, { x: cb.x + cb.pad + col * cb.cw - 0.04, y: y1 - cb.lh / 2 - 0.02, w: pin.length * cb.cw + 0.08,
@@ -245,7 +245,7 @@ function pinArrow(s, cb, line, wb, pin) {
   s.addShape(pres.shapes.LINE, { x: cb.x + cb.pad + (col + pin.length) * cb.cw + 0.04, y: y1, w: cb.x + cb.w - (cb.x + cb.pad + (col + pin.length) * cb.cw + 0.04),
     h: 0.001, line: { color: "D62828", width: 2, dashType: "dash" }, objectName: D() });
   const x1 = cb.x + cb.w;
-  const [x2, y2] = wb.pt(pin);
+  const [x2, y2] = wb.pt(target);
   s.addShape(pres.shapes.LINE, { x: Math.min(x1, x2), y: Math.min(y1, y2), w: Math.abs(x2 - x1), h: Math.max(Math.abs(y2 - y1), 0.001),
     flipH: x2 < x1, flipV: (y2 < y1) !== (x2 < x1),
     line: { color: "D62828", width: 3, endArrowType: "triangle" }, objectName: `Arrow to ${pin}` });
@@ -260,7 +260,7 @@ function build(p, headline, stepList, expectId, doneEarly, notes, extra = {}) {
   if (extra.stuck) cy += card(s, "NOT WORKING?", extra.stuck, { x: M, y: cy, w: 6.6 });
   if (cy > 7.3) console.warn(`build slide ${headline}: cards end at ${cy.toFixed(2)} in`);
   wiring(s, p, { x: 7.4, y: 1.5, w: 5.5, h: 5.75 }, p === 1 ?
-    "The ESP8266 board on the breadboard. The blue light on the board is already wired to D4, so Project 1 needs no wires." : undefined);
+    "The ESP8266 board on the breadboard. The tiny blue light on the silver chip blinks, so Project 1 needs no wires." : undefined);
   return s;
 }
 
@@ -438,17 +438,19 @@ Say each rule with its why, before anyone opens a bag.
   const s = content("PART 1 · BLINK", "The ESP8266 is a tiny computer with 30 pins", `
 "This is the brain. It's a whole computer, smaller than a candy bar. The pins down each side are how it talks to the world: your code can switch each one on or off."
 
-"Each pin has a name printed next to it: D0, D1, D2 and so on. Our code uses those same names, so you can match the code to the board by eye. One pin, D4, is already wired to a little blue light on the board. That's our first target."
+"Each pin has a name printed next to it: D0, D1, D2 and so on. Our code uses those same names, so you can match the code to the board by eye. There's also a tiny blue light on the silver chip, up near the gold zig-zag antenna. That light is our first target, and it needs no wires."
+
+Why the code says D4: inside the board, that light is wired to the same pin as D4 (GPIO 2). Arduino also calls it LED_BUILTIN. Kids don't need to touch the D4 pin.
 
 🔗 ANALOGY: The pins are like light switches your code can flip. Some switches turn things on; some listen for a press.
 
-❓ ASK: "Find the pin labelled D4 on your board." (Right-hand row, fifth from the top when the antenna points up.)
+❓ ASK: "Find the tiny blue light on the silver chip." (Top corner of the chip, by the antenna. It flickers when the board starts.)
 
 ⏱️ TIME: Clock target: Part 1 runs 0:10 to 0:25. By 0:25 every board blinks. This slide: 1 minute.
 
 🔄 TRANSITION: "Hands off your boards, eyes up here. Let's get your laptop talking to it."`, "Part 1");
   wiring(s, 1, { x: 4.5, y: 1.5, w: 8.2, h: 5.0 },
-    "The ESP8266 board on the breadboard with its 30 pins labelled. D4 is highlighted: it is wired to the blue light on the board.");
+    "The ESP8266 board on the breadboard with its 30 pins labelled. The tiny blue light on the silver chip is circled: it blinks with no wires.");
   card(s, "WORD TO KNOW", [[{ text: "Pin", b: true }, { text: ": a metal leg the code can switch on or off" }]], { x: M, y: 1.8, w: 3.6, h: 2.2, fs: 20 });
   strip(s, 1);
 }
@@ -458,7 +460,7 @@ Most kids started the install at the door with their co-pilot. This slide is the
 
 Read the five checks. "Raise a hand when you've got all five ticks."
 
-⚠️ WATCH OUT: The esp32 board package is a big download. If a laptop is still downloading, pair that kid with a neighbour for Project 1 and let the download finish.
+⚠️ WATCH OUT: The esp8266 board package is a big download. If a laptop is still downloading, pair that kid with a neighbour for Project 1 and let the download finish.
 
 ⚠️ WATCH OUT: No port on Windows usually means the CH9102 driver (next slide's fix). On a Mac the port looks like /dev/cu.usbmodem….
 
@@ -491,8 +493,8 @@ Point at the box: "This number is how long it waits. 500 milliseconds is half a 
     { text: "HIGH", options: { fontFace: MONO, bold: true } }, { text: " = off (this light is backwards!)", options: {} }],
     { x: M, y: cb.y + cb.h + 0.4, w: 6.6, h: 0.55, fontFace: BODY, fontSize: 16, color: K.ink, margin: 0, isTextBox: true, objectName: "Key", paraSpaceAfter: 4 });
   card(s, "TRY IT", "1000 = one second. What number makes it flash like crazy?", { x: M, y: cb.y + cb.h + 0.98, w: 6.6, h: 0.62, fs: 14 });
-  const wb = wiring(s, 1, { x: 7.6, y: 1.5, w: 5.3, h: 5.75 }, "The board on the breadboard. An arrow runs from LED_PIN = D4 in the code to the D4 pin.");
-  pinArrow(s, cb, 1, wb, "D4");
+  const wb = wiring(s, 1, { x: 7.6, y: 1.5, w: 5.3, h: 5.75 }, "The board on the breadboard. An arrow runs from LED_PIN = D4 in the code to the tiny blue light on the silver chip.");
+  pinArrow(s, cb, 1, wb, "D4", "LED");
 }
 build(1, "Upload Blink, then make it yours", ["Plug in the board", "Open 01_blink", "Click Upload (the arrow)",
   "Wait for \"Done uploading\"", "Change 500, upload again"], "blink",
