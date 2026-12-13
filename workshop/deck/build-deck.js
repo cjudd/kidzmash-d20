@@ -623,12 +623,12 @@ Read the diagram aloud slowly. Co-pilots read it again at the table, one row at 
 }
 build(2, "Wire ROLL and make the light obey", ["Unplug the USB cable", "Wire ROLL: pin D5 to GND rail", "Wire white LED: long leg to D7",
   "Plug in and upload 02_button_led", "Hold ROLL"], "button",
-  [[{ text: "Level up: ", b: true }, { text: "press once on, again off." }], [{ text: "Boss: ", b: true }, { text: "count presses in the Serial Monitor." }]], `
+  [[{ text: "Level up: ", b: true }, { text: "press once on, again off." }], [{ text: "Boss: ", b: true }, { text: "count your presses. Does one press ever count as two? Find out why!" }]], `
 🧪 LAB: Helpers check: USB unplugged while wiring; one GND pin wired to the blue rail; button legs in rows 7 and 9; LED long leg in D7's row; light on only while held.
 
 ⚠️ WATCH OUT: Light stays on all the time: the button's joined legs are in different rows. Pull it out, turn it a quarter turn, push it back in.
 
-⚠️ WATCH OUT: Boss level finishers will see the count jump by 2 or 3 per press: that's button bounce. Ask them why; tell them Project 4 handles it with a short wait.
+⚠️ WATCH OUT: Boss level finishers will see the count jump by 2 or 3 per press. Reveal: that's button bounce, the metal contacts wobble for a few milliseconds after a press. Ask them why first; then tell them the fix is to wait a moment (debounce), which Project 4 does with a short wait.
 
 Stuck more than 2 minutes: check the wiring with the co-pilot card's table, then give them a working neighbour to compare with.
 
