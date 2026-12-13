@@ -277,21 +277,25 @@ Cut line: if setup overruns, Part 5's core shrinks to the D6 and the D20 and the
     "The finished dice bag's screen: a pixel-art dragon next to the words KidzMash D20.");
 }
 { // 2 Hook
-  const s = content("", "Your code decides every dot on this screen", `
-Hold up the finished dice bag and power-cycle it so the room watches the dragon fly in, breathe fire and reveal "KidzMash D20".
+  const s = content("", "Your dice. Your code. Your rules.", `
+Hold up the finished dice bag and power-cycle it so the room watches the dragon fly in and breathe fire.
 
-"This screen is 128 dots wide and 32 dots tall. Every dot you just saw, the dragon, the fire, the letters, lit up because a few lines of code said so. By the end of today, your code will draw on your own screen."
+"This is a dice roller I built. Today you build your own, and it goes home with you. It's yours: you wire it, you write the code, and you decide how it works."
 
-❓ ASK: "If you could put anything on this screen, what would it be?" Take three answers and promise: "The boss-level quest lets you draw your own."
+"Want the dragon to say your name? Want a lucky die that rolls higher? Want a light that flashes on a 1? That's your call. Your dice, your code, your rules."
 
-💻 DEMO: Press ROLL a few times so the room sees the dice tumble and the white LED light on the highest number if you get lucky.
+❓ ASK: "If you made the rules for your dice, what's the first thing you'd change?" Take three answers and promise: "The level-up and boss-level quests let you do exactly that."
+
+💻 DEMO: Press ROLL a few times so the room sees the dice tumble, and the white LED light on the highest number if you get lucky.
+
+🔗 ANALOGY: A game master makes the rules for the table. Today every kid is the game master of their own dice.
 
 ⏱️ TIME: 2 minutes.
 
 📝 TODO: Insert a close-up photo of the finished dice bag with the dragon on its screen (alt text: "The finished dice bag on a breadboard, its small screen showing a pixel-art dragon breathing fire").`, "Opening");
   imageFrame(s, "the finished dice bag with the dragon on its screen", { x: M, y: 1.75, w: 7.8, h: 5.2 });
   oled(s, "dragon_title", { x: 8.75, y: 2.6, w: 4.0 }, "The dice bag's screen: a pixel-art dragon next to the words KidzMash D20.");
-  label(s, "128 × 32 tiny dots. Your code lights them.", { x: 8.75, y: 4.0, w: 4.0, h: 1.2, fs: 24, color: K.ink });
+  label(s, "You build it. You code it. You take it home.", { x: 8.75, y: 4.0, w: 4.0, h: 1.2, fs: 24, color: K.ink });
 }
 { // 3 Today you'll build + mission map
   const s = content("TODAY YOU'LL BUILD", "Five quests turn a bare board into a dice bag", `
