@@ -8,6 +8,6 @@
   `NODE_PATH=<dir with pptxgenjs> node deck/build-deck.js <pptx-skill-dir> deck/assets out.pptx`
   then `python3 deck/mark-decorative.py out.pptx final.pptx`
 - `deck/concept_diagrams.py`: button, pull-up, pins and I2C diagrams
-- Wiring diagrams come from the handout repo: `python3 tools/make_wiring.py --slides deck/assets/wiring-big`
+- Wiring diagrams come from the handout repo: `python3 tools/make_wiring.py --slides deck/assets/wiring-big` (writes SVG + pin-map JSON; render PNGs at 2x)
 - OLED pictures are pixel-accurate renders of the real sketches, made with a host-side mock of the
   Adafruit SSD1306 API (not committed).

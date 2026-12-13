@@ -11,51 +11,50 @@ change the code in the student repo and run the generator again.
 ### blink
 - Slide: 8
 - Cite: `sketches/01_blink/01_blink.ino`
-- Source lines: 36-53 in the file; 12 lines on the slide (comments removed)
+- Source lines: 37-54 in the file; 12 lines on the slide (comments removed)
 - Highlight: slide line 2 (`WAIT_TIME = 500`)
 
 Slide code (quote exactly; line numbers are for highlights only):
 
 ```cpp
-const int LED_PIN = 2;
+const int LED_PIN = D4;
 const int WAIT_TIME = 500;
 void setup() {
   pinMode(LED_PIN, OUTPUT);
 }
 
 void loop() {
-  digitalWrite(LED_PIN, HIGH);
-  delay(WAIT_TIME);
   digitalWrite(LED_PIN, LOW);
+  delay(WAIT_TIME);
+  digitalWrite(LED_PIN, HIGH);
   delay(WAIT_TIME);
 }
 ```
 
 Teaching comments in the source (use in the notes or the headline, never on the slide):
 
-- the on-board blue LED is wired to GPIO 2
+- the on-board blue LED is wired to D4
 - How long the light stays on (and off), in milliseconds. LEVEL UP: change this number, upload again, and watch what happens.
 - 500 ms = half a second
 - setup() runs ONE time, right after the board powers on or resets.
-- Pins can be INPUTs (they listen) or OUTPUTs (they act). We want pin 2 to push power out to the LED, so it is an OUTPUT.
+- Pins can be INPUTs (they listen) or OUTPUTs (they act). We want pin D4 to control the LED, so it is an OUTPUT.
 - loop() runs over and over, forever, as fast as the chip can go.
-- HIGH = 3.3 volts out = light ON
+- this light is backwards: LOW = ON
 - wait (the chip does nothing else)
-- LOW = 0 volts out = light OFF
+- HIGH = OFF for this light
 - wait again, then loop() starts over
 
 ### button-loop
 - Slide: 16
 - Cite: `sketches/02_button_led/02_button_led.ino`
-- Source lines: 57-67 in the file; 9 lines on the slide (comments removed)
-- Highlight: slide line 4 (`== LOW`)
+- Source lines: 55-64 in the file; 8 lines on the slide (comments removed)
+- Highlight: slide line 3 (`== LOW`)
 
 Slide code (quote exactly; line numbers are for highlights only):
 
 ```cpp
 void loop() {
   int buttonState = digitalRead(ROLL_BUTTON);
-
   if (buttonState == LOW) {
     digitalWrite(WHITE_LED, HIGH);
   } else {
@@ -66,6 +65,48 @@ void loop() {
 
 Teaching comments in the source (use in the notes or the headline, never on the slide):
 
+- INPUT: read the button. The answer is HIGH or LOW.
+- DECIDE + OUTPUT: pressed reads LOW (see the note at the top).
+- pressed -> light ON
+- not pressed -> light OFF
+
+### button-full
+- Slide: 16
+- Cite: `sketches/02_button_led/02_button_led.ino`
+- Source lines: 41-64 in the file; 18 lines on the slide (comments removed)
+- Highlight: slide line 13 (`== LOW`)
+- ⚠️ 18 lines (max 12)
+
+Slide code (quote exactly; line numbers are for highlights only):
+
+```cpp
+const int ROLL_BUTTON = D5;
+const int WHITE_LED   = D7;
+
+void setup() {
+  pinMode(ROLL_BUTTON, INPUT_PULLUP);
+  pinMode(WHITE_LED, OUTPUT);
+  Serial.begin(115200);
+  Serial.println("Project 2: hold the ROLL button!");
+}
+
+void loop() {
+  int buttonState = digitalRead(ROLL_BUTTON);
+  if (buttonState == LOW) {
+    digitalWrite(WHITE_LED, HIGH);
+  } else {
+    digitalWrite(WHITE_LED, LOW);
+  }
+}
+```
+
+Teaching comments in the source (use in the notes or the headline, never on the slide):
+
+- ROLL button: D5 -> button -> GND
+- white LED: D7 -> long leg, short leg -> GND
+- INPUT_PULLUP = listen on this pin, with the hidden pull-up resistor ON.
+- The LED pin pushes power out, so it is an OUTPUT.
+- Open a "chat line" back to the laptop so we can print messages. The Serial Monitor must be set to the same speed: 115200.
 - INPUT: read the button. The answer is HIGH or LOW.
 - DECIDE + OUTPUT: pressed reads LOW (see the note at the top).
 - pressed -> light ON
@@ -131,7 +172,7 @@ Teaching comments in the source (use in the notes or the headline, never on the 
 ### roll
 - Slide: 26
 - Cite: `sketches/04_roll_d20/04_roll_d20.ino`
-- Source lines: 88-99 in the file; 10 lines on the slide (comments removed)
+- Source lines: 84-95 in the file; 10 lines on the slide (comments removed)
 - Highlight: slide line 7 (`int result = random(1, SIDES + 1);`)
 
 Slide code (quote exactly; line numbers are for highlights only):
@@ -154,10 +195,28 @@ Teaching comments in the source (use in the notes or the headline, never on the 
 - The tumble is just for fun: flash 10 quick random numbers.
 - random(1, 21) gives 1, 2, 3 ... 20. (The top number is NOT included.)
 
+### roll-pins
+- Slide: 27
+- Cite: `sketches/04_roll_d20/04_roll_d20.ino`
+- Source lines: 46-48 in the file; 3 lines on the slide (comments removed)
+
+Slide code (quote exactly; line numbers are for highlights only):
+
+```cpp
+const int ROLL_BUTTON = D5;
+const int WHITE_LED   = D7;
+const int BLUE_LED    = D0;
+```
+
+Teaching comments in the source (use in the notes or the headline, never on the slide):
+
+- natural 20: critical hit
+- natural 1: fumble
+
 ### crit
 - Slide: 27
 - Cite: `sketches/04_roll_d20/04_roll_d20.ino`
-- Source lines: 102-105 in the file; 4 lines on the slide (comments removed)
+- Source lines: 98-101 in the file; 4 lines on the slide (comments removed)
 - Highlight: slide line 2 (`result == SIDES`)
 
 Slide code (quote exactly; line numbers are for highlights only):
@@ -177,7 +236,7 @@ Teaching comments in the source (use in the notes or the headline, never on the 
 ### seed-const
 - Slide: 31
 - Cite: `sketches/04_roll_d20/04_roll_d20.ino`
-- Source lines: 67-67 in the file; 1 lines on the slide (comments removed)
+- Source lines: 63-63 in the file; 1 lines on the slide (comments removed)
 - Highlight: slide line 1 (`false`)
 
 Slide code (quote exactly; line numbers are for highlights only):
@@ -189,26 +248,20 @@ const bool SEED_DEMO = false;
 ### seed-setup
 - Slide: 31
 - Cite: `sketches/04_roll_d20/04_roll_d20.ino`
-- Source lines: 123-129 in the file; 5 lines on the slide (comments removed)
+- Source lines: 120-122 in the file; 3 lines on the slide (comments removed)
 
 Slide code (quote exactly; line numbers are for highlights only):
 
 ```cpp
-bootloader_random_enable();
-
 if (SEED_DEMO) {
   randomSeed(42);
 }
 ```
 
-Teaching comments in the source (use in the notes or the headline, never on the slide):
-
-- SEED DEMO: randomSeed() switches random() to a math formula that always gives the same list of numbers for the same starting "seed".
-
 ### dice-array
 - Slide: 34
 - Cite: `sketches/05_dice_bag/05_dice_bag.ino`
-- Source lines: 66-66 in the file; 1 lines on the slide (comments removed)
+- Source lines: 65-65 in the file; 1 lines on the slide (comments removed)
 
 Slide code (quote exactly; line numbers are for highlights only):
 
@@ -219,7 +272,7 @@ const int DICE[] = {2, 4, 6, 8, 10, 12, 20};
 ### dice-type
 - Slide: 34
 - Cite: `sketches/05_dice_bag/05_dice_bag.ino`
-- Source lines: 171-179 in the file; 9 lines on the slide (comments removed)
+- Source lines: 167-175 in the file; 9 lines on the slide (comments removed)
 - Highlight: slide line 2 (`dieIndex = dieIndex + 1;`)
 
 Slide code (quote exactly; line numbers are for highlights only):
@@ -239,3 +292,7 @@ if (digitalRead(DIE_TYPE_BUTTON) == LOW) {
 Teaching comments in the source (use in the notes or the headline, never on the slide):
 
 - past the D20? wrap around to the D2
+
+## Problems
+
+- button-full: 18 lines (max 12)

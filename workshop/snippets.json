@@ -1,5 +1,5 @@
 {
-  "unit": "KidzMash 2027 \u00b7 Roll for Initiative: Build Your Own Digital D20",
+  "unit": "KidzMash 2027 · Roll for Initiative: Build Your Own Digital D20",
   "profile": "arduino-platformio",
   "repo": "../../kidzmash-d20-workshop",
   "repo_url": "github.com/cjudd/kidzmash-d20-workshop",
@@ -9,7 +9,7 @@
       "slide": 8,
       "file": "sketches/01_blink/01_blink.ino",
       "from": "const int LED_PIN",
-      "lines": "36-53",
+      "lines": "37-54",
       "highlight_text": [
         "WAIT_TIME = 500"
       ]
@@ -19,6 +19,16 @@
       "slide": 16,
       "file": "sketches/02_button_led/02_button_led.ino",
       "from": "void loop()",
+      "highlight_text": [
+        "== LOW"
+      ]
+    },
+    {
+      "id": "button-full",
+      "slide": 16,
+      "file": "sketches/02_button_led/02_button_led.ino",
+      "from": "const int ROLL_BUTTON",
+      "lines": "41-64",
       "highlight_text": [
         "== LOW"
       ]
@@ -52,6 +62,13 @@
       ]
     },
     {
+      "id": "roll-pins",
+      "slide": 27,
+      "file": "sketches/04_roll_d20/04_roll_d20.ino",
+      "from": "const int ROLL_BUTTON",
+      "to": "const int BLUE_LED"
+    },
+    {
       "id": "crit",
       "slide": 27,
       "file": "sketches/04_roll_d20/04_roll_d20.ino",
@@ -74,7 +91,7 @@
       "id": "seed-setup",
       "slide": 31,
       "file": "sketches/04_roll_d20/04_roll_d20.ino",
-      "from": "bootloader_random_enable();",
+      "from": "  if (SEED_DEMO) {",
       "to": "  }"
     },
     {

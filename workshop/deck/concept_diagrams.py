@@ -54,7 +54,7 @@ def pullup():
         b += t(ox + 240, 62, title, 40)
         # chip outline with the hidden resistor
         b += f'<rect x="{ox+40}" y="90" width="200" height="330" rx="14" fill="#1f2a44"/>'
-        b += t(ox + 140, 132, "ESP32", 30, color="#ffffff")
+        b += t(ox + 140, 132, "ESP8266", 30, color="#ffffff")
         b += t(ox + 140, 172, "3.3 V", 30, color="#ffd166")
         zz = [(ox + 140, 185), (ox + 140, 205)]
         for k in range(6):
@@ -64,7 +64,7 @@ def pullup():
         b += t(ox + 140, 395, "hidden resistor", 24, weight="normal", color="#cfd6e6")
         b += line([(ox + 140, 340), (ox + 240, 340)], "#ffd166", 6)
         b += f'<circle cx="{ox+240}" cy="340" r="10" fill="#ffd166"/>'
-        b += t(ox + 300, 325, "GPIO 4", 30, color=HIT)
+        b += t(ox + 300, 325, "D5", 30, color=HIT)
         # wire to button, button to GND
         b += line([(ox + 240, 340), (ox + 300, 340), (ox + 300, 470), (ox + 318, 470)], "#f77f00", 8)
         b += button_switch(ox + 378, 470, closed)
@@ -110,8 +110,8 @@ def pins():
 
 def i2c():
     b = '<rect x="40" y="120" width="230" height="260" rx="16" fill="#1f2a44"/>'
-    b += t(155, 230, "ESP32", 38, color="#ffffff")
-    b += t(155, 278, "SDA 21", 28, color=YEL) + t(155, 318, "SCL 22", 28, color="#7bd389")
+    b += t(155, 230, "ESP8266", 38, color="#ffffff")
+    b += t(155, 278, "SDA D2", 28, color=YEL) + t(155, 318, "SCL D1", 28, color="#7bd389")
     b += line([(270, 210), (960, 210)], YEL, 10) + line([(270, 290), (960, 290)], GRN, 10)
     b += t(960, 190, "SDA = data", 30, "end", color="#8a6d00") + t(290, 335, "SCL = clock (the beat)", 30, "start", color=GRN)
     devs = [(470, "OLED", "0x3C", True), (690, "sensor", "0x76", False), (880, "clock", "0x68", False)]
