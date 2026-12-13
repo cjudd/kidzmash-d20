@@ -228,6 +228,8 @@ Welcome everyone as they come in. While kids and parents start the installs from
 
 Point at the screen: "That dragon is the start-up screen of the gadget you'll finish today."
 
+The big thing today is that every kid builds a gadget they own and control, and it goes home with them. For returning KidzMash kids: they've built with LEDs, infrared and buttons in earlier years. The screen is what's new this year, so call that out: "If you were here before, you've done lights and buttons. Today you add a screen."
+
 ❓ ASK: Fist-to-five: "How sure are you that you could build a gadget that reacts to a button?" Fist = no idea, five fingers = totally sure. Note roughly how the room looks. (We ask again at the end.)
 
 ⏱️ TIME: Whole session 120 minutes. Run sheet with clock targets:
@@ -264,7 +266,7 @@ Cut line: if setup overruns, Part 5's core shrinks to the D6 and the D20 and the
     line: { color: RUST, width: 1 }, objectName: D() });
   s.addText("A KIDZMASH QUEST FOR BRAVE MAKERS", { x: M + 0.35, y: 0.95, w: 7.6, h: 0.4, fontFace: BODY, fontSize: 18,
     bold: true, charSpacing: 2, color: RUST, margin: 0, isTextBox: true, objectName: "Eyebrow" });
-  s.addText("Code a dragon onto a tiny screen, then roll dice with it", { x: M + 0.35, y: 3.35, w: 7.4, h: 1.0, fontFace: BODY,
+  s.addText("Build your own magic dice that glow, roll and breathe fire", { x: M + 0.35, y: 3.35, w: 7.4, h: 1.0, fontFace: BODY,
     fontSize: 26, color: INK, margin: 0, isTextBox: true, objectName: "Hook", valign: "top" });
   s.addText("KidzMash 2027", { x: M + 0.35, y: 4.95, w: 6, h: 0.45, fontFace: BODY, fontSize: 22, color: RUST, margin: 0, isTextBox: true, objectName: "Event" });
   // Chris's signature font. Install Rastanty Cortez on the presenting machine and embed fonts on save.
