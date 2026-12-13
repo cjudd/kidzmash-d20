@@ -3,7 +3,7 @@
 import sys
 from pathlib import Path
 
-INK, DEEP, HI, HIT, MUTED = "#1F2A30", "#173B4F", "#E8590C", "#B5420A", "#5A6670"
+INK, DEEP, HI, HIT, MUTED = "#1F1F1F", "#141414", "#F26522", "#B5420A", "#595959"
 YEL, GRN, RED, BLK, BLUE = "#e9b500", "#2a9d4b", "#d62828", "#222222", "#2b59c3"
 FONT = 'font-family="Calibri, Arial, Helvetica, sans-serif"'
 
@@ -38,7 +38,7 @@ def open_closed():
     b = ""
     for i, (closed, title, sub) in enumerate([(False, "Not pressed", "gap: no path"), (True, "Pressed", "metal bridge: path!")]):
         ox = 40 + i * 520
-        b += f'<rect x="{ox}" y="20" width="480" height="440" rx="18" fill="#EEF1F3"/>'
+        b += f'<rect x="{ox}" y="20" width="480" height="440" rx="18" fill="#F2F2F0"/>'
         b += t(ox + 240, 80, title, 40)
         b += line([(ox + 60, 300), (ox + 168, 300)], "#f77f00", 10) + line([(ox + 312, 300), (ox + 420, 300)], BLK, 10)
         b += button_switch(ox + 240, 300, closed)
@@ -50,7 +50,7 @@ def pullup():
     b = ""
     for i, (closed, title, reads) in enumerate([(False, "Not pressed", "reads HIGH"), (True, "Pressed", "reads LOW")]):
         ox = 30 + i * 520
-        b += f'<rect x="{ox}" y="10" width="480" height="560" rx="18" fill="#EEF1F3"/>'
+        b += f'<rect x="{ox}" y="10" width="480" height="560" rx="18" fill="#F2F2F0"/>'
         b += t(ox + 240, 62, title, 40)
         # chip outline with the hidden resistor
         b += f'<rect x="{ox+40}" y="90" width="200" height="330" rx="14" fill="#1f2a44"/>'
@@ -83,7 +83,7 @@ def pins():
               ("INPUT", "the pin listens", "button", "#f77f00", False)]
     for i, (mode, sub, part, col, out) in enumerate(panels):
         ox = 30 + i * 520
-        b += f'<rect x="{ox}" y="10" width="480" height="430" rx="18" fill="#EEF1F3"/>'
+        b += f'<rect x="{ox}" y="10" width="480" height="430" rx="18" fill="#F2F2F0"/>'
         b += t(ox + 240, 70, mode, 44, color=DEEP)
         b += t(ox + 240, 115, sub, 30, weight="normal")
         b += f'<rect x="{ox+40}" y="170" width="150" height="200" rx="14" fill="#1f2a44"/>'
