@@ -143,7 +143,7 @@ function code(s, id, o, opts = {}) {
     s.addShape(pres.shapes.RECTANGLE, { x: o.x + pad + col * cw - 0.05, y: o.y + pad + (x.line - 1) * lh - 0.02,
       w: x.text.length * cw + 0.1, h: lh + 0.04, line: { color: K.hi, width: 2.5 }, fill: { type: "none" }, objectName: D() });
   }
-  return { h, lh, w: o.w };
+  return { h, lh, w: o.w, x: o.x, y: o.y, pad, cw, lines };
 }
 function consoleBox(s, text, o) {
   s.addText(text, { x: o.x, y: o.y, w: o.w, h: o.h, fill: { color: "000000" }, color: "FFFFFF", fontFace: MONO,
@@ -198,24 +198,47 @@ function oled(s, file, o, alt) {
   img(s, `oled/${file}.png`, { x: o.x, y: o.y, w: o.w, h: o.w * 320 / 1088 }, alt);
 }
 const WIRE_ALT = {
-  2: "Wiring for Project 2. ROLL button from GPIO 4 to the GND rail. White LED: long leg to GPIO 25, short leg to the GND rail. Board GND to the GND rail. New parts are boxed.",
-  3: "Wiring for Project 3, adding the OLED screen: VCC to 3V3 (red), GND to the GND rail (black), SDA to GPIO 21 (yellow), SCL to GPIO 22 (green). The ROLL button and white LED stay. The screen is boxed.",
-  4: "Wiring for Project 4, adding the blue LED: long leg to GPIO 26, short leg to the GND rail. Everything from Projects 2 and 3 stays. The blue LED is boxed.",
-  5: "Finished dice bag wiring, adding the DIE-TYPE button from GPIO 18 to the GND rail. Also: ROLL on GPIO 4, white LED on GPIO 25, blue LED on GPIO 26, OLED SDA 21, SCL 22, VCC 3V3, all grounds on the GND rail. DIE-TYPE is boxed.",
+  2: "Wiring for Project 2. ROLL button from D5 to the GND rail. White LED: long leg to D7, short leg to the GND rail. Board GND to the GND rail. New parts are boxed.",
+  3: "Wiring for Project 3, adding the OLED screen: VCC to 3V3 (red), GND to the GND rail (black), SDA to D2 (yellow), SCL to D1 (green). The ROLL button and white LED stay. The screen is boxed.",
+  4: "Wiring for Project 4, adding the blue LED: long leg to D0, short leg to the GND rail. Everything from Projects 2 and 3 stays. The blue LED is boxed.",
+  5: "Finished dice bag wiring, adding the DIE-TYPE button from D6 to the GND rail. Also: ROLL on D5, white LED on D7, blue LED on D0, OLED SDA D2, SCL D1, VCC 3V3, all grounds on the GND rail. DIE-TYPE is boxed.",
 };
-function wiring(s, p, o) {
-  img(s, `wiring-big/wiring-p${p}.png`, { x: o.x, y: o.y, w: o.w, h: o.w * 630 / 920 }, WIRE_ALT[p]);
+const WMAP = {};
+for (const p of [1, 2, 3, 4, 5]) WMAP[p] = JSON.parse(fs.readFileSync(asset(`wiring-big/wiring-p${p}.json`), "utf8"));
+// Breadboard drawing fitted inside a box (contain). Returns pt(pin) -> slide inches for arrows.
+function wiring(s, p, box, alt) {
+  const [vx, vy, vw, vh] = WMAP[p].viewBox, r = vw / vh;
+  let w = box.w, h = box.w / r;
+  if (h > box.h) { h = box.h; w = h * r; }
+  const x = box.align === "left" ? box.x : box.align === "right" ? box.x + box.w - w : box.x + (box.w - w) / 2;
+  const y = box.y;
+  img(s, `wiring-big/wiring-p${p}.png`, { x, y, w, h }, alt || WIRE_ALT[p]);
+  return { x, y, w, h, pt: (pin) => { const [px, py] = WMAP[p].pins[pin];
+    return [x + (px - vx) * w / vw, y + (py - vy) * h / vh]; } };
+}
+// Arrow from the end of a code line to a pin on the breadboard drawing (Chris's Button & LED style).
+function pinArrow(s, cb, line, wb, pin) {
+  const txt = cb.lines[line - 1], col = txt.lastIndexOf(pin);
+  const y1 = cb.y + cb.pad + (line - 0.5) * cb.lh;
+  s.addShape(pres.shapes.RECTANGLE, { x: cb.x + cb.pad + col * cb.cw - 0.04, y: y1 - cb.lh / 2 - 0.02, w: pin.length * cb.cw + 0.08,
+    h: cb.lh + 0.04, line: { color: "D62828", width: 2.5 }, fill: { type: "none" }, objectName: D() });
+  s.addShape(pres.shapes.LINE, { x: cb.x + cb.pad + (col + pin.length) * cb.cw + 0.04, y: y1, w: cb.x + cb.w - (cb.x + cb.pad + (col + pin.length) * cb.cw + 0.04),
+    h: 0.001, line: { color: "D62828", width: 2, dashType: "dash" }, objectName: D() });
+  const x1 = cb.x + cb.w;
+  const [x2, y2] = wb.pt(pin);
+  s.addShape(pres.shapes.LINE, { x: Math.min(x1, x2), y: Math.min(y1, y2), w: Math.abs(x2 - x1), h: Math.max(Math.abs(y2 - y1), 0.001),
+    flipH: x2 < x1, flipV: (y2 < y1) !== (x2 < x1),
+    line: { color: "D62828", width: 3, endArrowType: "triangle" }, objectName: `Arrow to ${pin}` });
 }
 // Build-step slide (style §4.11)
 function build(p, headline, stepList, expectId, doneEarly, notes, extra = {}) {
   const s = content(`PART ${p} · BUILD IT`, headline, notes, sec(`Part ${p}`));
-  steps(s, stepList, { x: M, y: 1.9, w: 6.1, h: 2.85, fs: 20, gap: 6 });
-  card(s, "IT WORKS WHEN", EXPECT[expectId], { x: M, y: 4.8, w: 6.1, h: 1.05, fs: 18 });
-  card(s, "DONE EARLY?", doneEarly, { x: M, y: 5.95, w: 6.1, h: 1.15, fs: 16 });
-  if (p === 1) img(s, "wiring-big/wiring-p1.png", { x: 7.9, y: 1.85, w: 4.4, h: 4.4 * 520 / 560 },
-    "The ESP32 board. The blue light on the board is already wired to GPIO 2, so Project 1 needs no wires.");
-  else wiring(s, p, { x: 6.9, y: 1.85, w: 5.85 });
-  if (extra.stuck) card(s, "NOT WORKING?", extra.stuck, { x: 6.9, y: 6.0, w: 5.85, h: 1.1, fs: 16 });
+  steps(s, stepList, { x: M, y: 1.75, w: 6.6, h: 2.3, fs: 18, gap: 4 });
+  card(s, "IT WORKS WHEN", EXPECT[expectId], { x: M, y: 4.1, w: 6.6, h: 0.95, fs: 16 });
+  card(s, "DONE EARLY?", doneEarly, { x: M, y: 5.12, w: 6.6, h: 1.0, fs: 16 });
+  if (extra.stuck) card(s, "NOT WORKING?", extra.stuck, { x: M, y: 6.2, w: 6.6, h: 0.85, fs: 16 });
+  wiring(s, p, { x: 7.4, y: 1.5, w: 5.5, h: 5.75 }, p === 1 ?
+    "The ESP8266 board on the breadboard. The blue light on the board is already wired to D4, so Project 1 needs no wires." : undefined);
   return s;
 }
 
@@ -246,7 +269,7 @@ Cut line: if setup overruns, Part 5's core shrinks to the D6 and the D20 and the
 
 🛠️ PREP:
 ☐ 20 kits checked against the hardware checklist (handout docs/hardware-checklist.md), plus spares: 2 boards, 2 screens, buttons, LEDs, jumpers, 2 cables.
-☐ 2 loaner laptops with Arduino IDE 2.3.x, esp32 by Espressif 3.x and Adafruit SSD1306 + GFX installed and tested.
+☐ 2 loaner laptops with Arduino IDE 2.3.x, esp8266 by ESP8266 Community and Adafruit SSD1306 + GFX installed and tested.
 ☐ 4–5 USB-C to USB-A adapters. Power strips for 20 laptops.
 ☐ USB stick with the IDE installers and the handout ZIP in case Wi-Fi struggles.
 ☐ Pull the handout repo and run: pio run (all 5 environments build). Upload 05_dice_bag to your demo kit.
@@ -257,7 +280,7 @@ Cut line: if setup overruns, Part 5's core shrinks to the D6 and the D20 and the
 ☐ Font: titles and quest tags use Cinzel Decorative (free, from Google Fonts). Install it before you embed fonts.
 ☐ Font: the speaker name on this slide uses Rastanty Cortez. Install it before you embed fonts, or PowerPoint swaps in a plain font.
 ☐ Font: this deck uses JetBrains Mono NL for code. Install it from https://www.jetbrains.com/lp/mono/ (the NL files are in the download). Without it, code falls back to Consolas.
-☐ Images still to insert: slides 2, 3, 5 (ESP32 and OLED), 7, 18 (two), 32.
+☐ Images still to insert: slides 2, 3, 5 (ESP8266 and OLED), 7, 18 (two), 32.
 
 📝 TODO: Insert the photos marked IMAGE on slides 2, 3, 5, 7, 18 and 32, then check each one's alt text. Embed fonts (File → Options → Save → Embed fonts) and run the Accessibility Checker before presenting.`, "Opening");
   s.addShape(pres.shapes.RECTANGLE, { x: 0.3, y: 0.3, w: W - 0.6, h: 7.5 - 0.6, fill: { type: "none" },
@@ -315,7 +338,7 @@ Read the four lines aloud with energy. Point at the strip: "This strip shows up 
 
 ⏱️ TIME: 1 minute.
 
-📝 TODO: Insert a photo of the finished build: board, screen showing KidzMash D20, two buttons and two LEDs on the half-size breadboard (alt text: "The finished dice bag: an ESP32 on a breadboard with a small screen, two buttons and a white and a blue LED").`, "Opening");
+📝 TODO: Insert a photo of the finished build: board, screen showing KidzMash D20, two buttons and two LEDs on the half-size breadboard (alt text: "The finished dice bag: an ESP8266 on a breadboard with a small screen, two buttons and a white and a blue LED").`, "Opening");
   imageFrame(s, "the finished dice bag build", { x: M, y: 1.8, w: 5.6, h: 4.4 });
   s.addText("Today you will:", { x: 6.6, y: 1.85, w: 6.1, h: 0.5, fontFace: BODY, fontSize: 20, bold: true,
     color: K.deep, margin: 0, isTextBox: true, objectName: "Lead-in" });
@@ -355,7 +378,7 @@ The LED card: "Our white and blue LEDs skip the resistor only because this board
   const s = content("MEET YOUR KIT", "Seven parts make one dice bag", `
 "Open your bag now and lay the parts out like this." Walk through each part and its job in one line.
 
-- ESP32 board: the brain. A tiny computer that runs your code.
+- ESP8266 board: the brain. A tiny computer that runs your code.
 - OLED screen: shows numbers and pictures. It's glass, edges only.
 - 2 buttons: ROLL and DIE-TYPE.
 - White and blue LEDs: white means critical hit, blue means fumble. The long leg is plus.
@@ -371,8 +394,8 @@ The LED card: "Our white and blue LEDs skip the resistor only because this board
 
 📚 SOURCE: Photos of the button, LED, breadboard, jumper wires and cable reused from infrared.pptx (KidzMash 2026).
 
-📝 TODO: Insert photos of the NodeMCU-32S ESP32 board and the 0.91" OLED from the kit (alt text: "NodeMCU-32S ESP32 board with two rows of pins" and "0.91 inch OLED screen with four pins: GND, VCC, SCL, SDA").`, "Opening");
-  const cells = [["ESP32 board", "the brain", null], ["OLED screen", "shows numbers", null], ["2 buttons", "ROLL and DIE-TYPE", "ir/button.jpg"],
+📝 TODO: Insert photos of the ESP8266 NodeMCU board and the 0.91" OLED from the kit (alt text: "ESP8266 NodeMCU board with two rows of pins" and "0.91 inch OLED screen with four pins: GND, VCC, SCL, SDA").`, "Opening");
+  const cells = [["ESP8266 board", "the brain", null], ["OLED screen", "shows numbers", null], ["2 buttons", "ROLL and DIE-TYPE", "ir/button.jpg"],
     ["White + blue LEDs", "long leg is +", "ir/led.jpg"], ["Breadboard", "holds the wires", "ir/breadboard.jpg"],
     ["Jumper wires", "connect parts", "ir/jumpers.jpg"], ["Micro-USB cable", "power + code", "ir/usb.jpg"]];
   const cw = 2.85, ch = 2.35, gx = 0.22;
@@ -391,20 +414,20 @@ The LED card: "Our white and blue LEDs skip the resistor only because this board
 // PART 1 · BLINK
 // ======================================================================
 { // 6
-  const s = content("PART 1 · BLINK", "The ESP32 is a tiny computer with 38 pins", `
+  const s = content("PART 1 · BLINK", "The ESP8266 is a tiny computer with 30 pins", `
 "This is the brain. It's a whole computer, smaller than a candy bar. The pins down each side are how it talks to the world: your code can switch each one on or off."
 
-"One pin, number 2, is already wired to a little blue light on the board. That's our first target."
+"Each pin has a name printed next to it: D0, D1, D2 and so on. Our code uses those same names, so you can match the code to the board by eye. One pin, D4, is already wired to a little blue light on the board. That's our first target."
 
 🔗 ANALOGY: The pins are like light switches your code can flip. Some switches turn things on; some listen for a press.
 
-❓ ASK: "Find the pin labelled 2 on your board." (Right-hand row, near the bottom when the USB plug points down.)
+❓ ASK: "Find the pin labelled D4 on your board." (Right-hand row, fifth from the top when the antenna points up.)
 
 ⏱️ TIME: Clock target: Part 1 runs 0:10 to 0:25. By 0:25 every board blinks. This slide: 1 minute.
 
 🔄 TRANSITION: "Hands off your boards, eyes up here. Let's get your laptop talking to it."`, "Part 1");
-  img(s, "wiring-big/wiring-p1.png", { x: 4.6, y: 1.75, w: 5.0, h: 5.0 * 520 / 560 },
-    "The ESP32 board with its 38 pins labelled. GPIO 2 is highlighted: it is wired to the blue light on the board.");
+  wiring(s, 1, { x: 4.5, y: 1.5, w: 8.2, h: 5.0 },
+    "The ESP8266 board on the breadboard with its 30 pins labelled. D4 is highlighted: it is wired to the blue light on the board.");
   card(s, "WORD TO KNOW", [[{ text: "Pin", b: true }, { text: ": a metal leg the code can switch on or off" }]], { x: M, y: 1.8, w: 3.6, h: 2.2, fs: 20 });
   strip(s, 1);
 }
@@ -420,16 +443,16 @@ Read the five checks. "Raise a hand when you've got all five ticks."
 
 ⏱️ TIME: Up to 8 minutes, overlapping with helpers floating.
 
-📝 TODO: Insert one annotated screenshot of the Arduino IDE with the Tools menu open, Board set to NodeMCU-32S and Port picked, the Port item outlined in orange (alt text: "Arduino IDE Tools menu with Board NodeMCU-32S and a port selected").`, "Part 1");
-  steps(s, ["Arduino IDE 2.3 installed", "esp32 by Espressif installed", "Adafruit SSD1306 library installed",
-    "Board: NodeMCU-32S", "Port: the one that appears when you plug in"], { x: M, y: 1.95, w: 5.9, h: 4.0 });
+📝 TODO: Insert one annotated screenshot of the Arduino IDE with the Tools menu open, Board set to NodeMCU 1.0 (ESP-12E Module) and Port picked, the Port item outlined in orange (alt text: "Arduino IDE Tools menu with Board NodeMCU 1.0 (ESP-12E Module) and a port selected").`, "Part 1");
+  steps(s, ["Arduino IDE 2.3 installed", "esp8266 boards installed", "Adafruit SSD1306 library installed",
+    "Board: NodeMCU 1.0 (ESP-12E Module)", "Port: the one that appears when you plug in"], { x: M, y: 1.95, w: 5.9, h: 4.0 });
   imageFrame(s, "Arduino IDE Tools menu: Board and Port", { x: 6.8, y: 1.85, w: 5.95, h: 4.9 });
 }
 { // 8 Blink code
   const s = content("PART 1 · CODE", "Change 500 to 100 and the light blinks faster", `
 "Open 01_blink from the handout folder. Don't type it: it's already written. This is the whole program."
 
-Walk it top to bottom: "setup runs once, when the board wakes up. loop runs over and over, forever. HIGH means on, LOW means off, and delay means wait, in milliseconds."
+Walk it top to bottom: "setup runs once, when the board wakes up. loop runs over and over, forever. delay means wait, in milliseconds. And here's a surprise: this little light is wired backwards, so LOW turns it on and HIGH turns it off."
 
 Point at the box: "This number is how long it waits. 500 milliseconds is half a second."
 
@@ -440,22 +463,24 @@ Point at the box: "This number is how long it waits. 500 milliseconds is half a 
 ⚠️ WATCH OUT: Kids sometimes change only one of the two delay lines. Here both read WAIT_TIME, so one change does both.
 
 ⏱️ TIME: 2 minutes.`, "Part 1");
-  code(s, "blink", { x: M, y: 1.95, w: 6.9 });
-  s.addText([{ text: "setup()", options: { fontFace: MONO, bold: true } }, { text: " runs once", options: { breakLine: true } },
+  const cb = code(s, "blink", { x: M, y: 1.75, w: 6.2 });
+  s.addText([{ text: "setup()", options: { fontFace: MONO, bold: true } }, { text: " runs once   ", options: {} },
     { text: "loop()", options: { fontFace: MONO, bold: true } }, { text: " runs forever", options: { breakLine: true } },
-    { text: "HIGH", options: { fontFace: MONO, bold: true } }, { text: " = on,  ", options: {} },
-    { text: "LOW", options: { fontFace: MONO, bold: true } }, { text: " = off", options: {} }],
-    { x: 7.9, y: 2.0, w: 4.8, h: 2.0, fontFace: BODY, fontSize: 20, color: K.ink, margin: 0, isTextBox: true, objectName: "Key", paraSpaceAfter: 10 });
-  card(s, "TRY IT", "1000 = one second. What number makes it flash like crazy?", { x: 7.9, y: 4.4, w: 4.8, h: 1.4, fs: 18 });
+    { text: "LOW", options: { fontFace: MONO, bold: true } }, { text: " = on,  ", options: {} },
+    { text: "HIGH", options: { fontFace: MONO, bold: true } }, { text: " = off (this light is backwards!)", options: {} }],
+    { x: M, y: cb.y + cb.h + 0.4, w: 6.6, h: 0.55, fontFace: BODY, fontSize: 16, color: K.ink, margin: 0, isTextBox: true, objectName: "Key", paraSpaceAfter: 4 });
+  card(s, "TRY IT", "1000 = one second. What number makes it flash like crazy?", { x: M, y: cb.y + cb.h + 0.98, w: 6.6, h: 0.62, fs: 14 });
+  const wb = wiring(s, 1, { x: 7.6, y: 1.5, w: 5.3, h: 5.75 }, "The board on the breadboard. An arrow runs from LED_PIN = D4 in the code to the D4 pin.");
+  pinArrow(s, cb, 1, wb, "D4");
 }
 build(1, "Upload Blink, then make it yours", ["Plug in the board", "Open 01_blink", "Click Upload (the arrow)",
   "Wait for \"Done uploading\"", "Change 500, upload again"], "blink",
   [[{ text: "Level up: ", b: true }, { text: "pick your own speed." }], [{ text: "Boss: ", b: true }, { text: "flash your initials in Morse code." }]], `
 Leave this slide up for the whole build.
 
-🧪 LAB: Helpers walk the room checking, in order: board picked (NodeMCU-32S), port picked, "Done uploading" in the black output panel, blue light blinking.
+🧪 LAB: Helpers walk the room checking, in order: board picked (NodeMCU 1.0 (ESP-12E Module)), port picked, "Done uploading" in the black output panel, blue light blinking.
 
-⚠️ WATCH OUT: Upload stuck at "Connecting…": hold the BOOT button on the board until the upload starts, then let go.
+⚠️ WATCH OUT: Upload stuck at "Connecting…": hold the FLASH button on the board until the upload starts, then let go.
 
 ⚠️ WATCH OUT: A kid stuck for more than 2 minutes: pair them with a neighbour whose board works; their laptop install may still be finishing.
 
@@ -464,7 +489,7 @@ Leave this slide up for the whole build.
 ⏱️ TIME: 8 minutes. Target: by 0:25 every board blinks.
 
 🔄 TRANSITION: "Boards stay plugged in. Eyes up: let's make it listen to you."`,
-  { stuck: "Stuck at Connecting…? Hold BOOT until it uploads." });
+  { stuck: "Stuck at Connecting…? Hold FLASH until it uploads." });
 { // 10 Board not showing
   const s = content("PART 1 · NOT WORKING?", "No port usually means the cable or the driver", `
 Show this slide whenever a few kids have no port.
@@ -529,7 +554,7 @@ The co-pilot card has the driver link: wch-ic.com, file CH343SER.
 
 ⏱️ TIME: 2 minutes.`, "Part 2");
   img(s, "concept/pullup.png", { x: M, y: 1.8, w: 8.6, h: 8.6 * 590 / 1040 },
-    "Two panels showing the ESP32's hidden resistor pulling GPIO 4 up to 3.3 volts. Not pressed: the pin reads HIGH. Pressed: the button connects GPIO 4 to GND and the pin reads LOW; the button path is boxed.");
+    "Two panels showing the ESP8266's hidden resistor pulling D5 up to 3.3 volts. Not pressed: the pin reads HIGH. Pressed: the button connects D5 to GND and the pin reads LOW; the button path is boxed.");
   card(s, "WORD TO KNOW", [[{ text: "INPUT_PULLUP", mono: true, b: true }], [{ text: "listen, with the hidden resistor switched on" }]], { x: 9.45, y: 2.2, w: 3.3, h: 2.4, fs: 20 });
   card(s, "DO THIS", "Two wires per button. No extra parts.", { x: 9.45, y: 4.85, w: 3.3, h: 1.4, fs: 18 });
 }
@@ -547,7 +572,7 @@ Listen in on two or three pairs. Expected answer: "The hidden resistor holds the
 }
 { // 15 Wiring
   const s = content("PART 2 · WIRING", "Two wires per button, two legs per LED", `
-"Unplug first. Then four connections: the button from pin 4 to the blue rail, the white LED's long leg to pin 25 and its short leg to the blue rail, and one wire from a GND pin to the blue rail."
+"Unplug first. Then four connections: the button from pin D5 to the blue rail, the white LED's long leg to pin D7 and its short leg to the blue rail, and one wire from a GND pin to the blue rail."
 
 Read the diagram aloud slowly. Co-pilots read it again at the table, one row at a time.
 
@@ -556,27 +581,27 @@ Read the diagram aloud slowly. Co-pilots read it again at the table, one row at 
 ⚠️ WATCH OUT: LED backwards = no light, no damage. Long leg to the pin.
 
 ⏱️ TIME: 1 minute (the build slide stays up during wiring).`, "Part 2");
-  wiring(s, 2, { x: 2.9, y: 1.8, w: 7.5 });
+  wiring(s, 2, { x: M, y: 1.6, w: W - 2 * M, h: 5.7 });
 }
 { // 16 Code
   const s = content("PART 2 · CODE", "If the button reads LOW, the light turns on", `
 "Open 02_button_led. Read loop with me: read the button. If it's LOW, which means pressed, turn the light on. Otherwise, off."
 
-"That's input, decide, output, in seven lines."
+"That's input, decide, output. Follow the red arrows: ROLL_BUTTON is D5 in the code, and there's the D5 pin on your board. WHITE_LED is D7."
 
 ❓ ASK: "What happens if we change LOW to HIGH here?" (The light is on when you're NOT pressing.) Let a fast finisher try it.
 
 ⏱️ TIME: 2 minutes.`, "Part 2");
-  code(s, "button-loop", { x: M, y: 1.95, w: 7.4 }, { fs: 16 });
-  s.addText([{ text: "INPUT", options: { bold: true } }, { text: "  read the button", options: { breakLine: true } },
-    { text: "DECIDE", options: { bold: true } }, { text: "  is it LOW?", options: { breakLine: true } },
-    { text: "OUTPUT", options: { bold: true } }, { text: "  light on or off" }],
-    { x: 8.75, y: 2.0, w: 4.0, h: 2.2, fontFace: BODY, fontSize: 22, color: K.ink, margin: 0, isTextBox: true, objectName: "Input decide output", paraSpaceAfter: 12 });
+  const cb = code(s, "button-full", { x: M, y: 1.6, w: 6.4 }, { fs: 15 });
+  const wb = wiring(s, 2, { x: 7.6, y: 1.5, w: 4.3, h: 5.75 }, "Project 2 on the breadboard. Arrows run from ROLL_BUTTON = D5 to the D5 pin and from WHITE_LED = D7 to the D7 pin.");
+  pinArrow(s, cb, 1, wb, "D5");
+  pinArrow(s, cb, 2, wb, "D7");
+  img(s, "ir/button.jpg", { x: 11.75, y: 0.2, w: 1.15, h: 1.15, contain: true }, "A push button from the kit.");
 }
-build(2, "Wire ROLL and make the light obey", ["Unplug the USB cable", "Wire ROLL: pin 4 to GND rail", "Wire white LED: long leg to 25",
+build(2, "Wire ROLL and make the light obey", ["Unplug the USB cable", "Wire ROLL: pin D5 to GND rail", "Wire white LED: long leg to D7",
   "Plug in and upload 02_button_led", "Hold ROLL"], "button",
   [[{ text: "Level up: ", b: true }, { text: "press once on, again off." }], [{ text: "Boss: ", b: true }, { text: "count presses in the Serial Monitor." }]], `
-🧪 LAB: Helpers check: USB unplugged while wiring; one GND pin wired to the blue rail; button on diagonal legs; LED long leg in GPIO 25's row; light on only while held.
+🧪 LAB: Helpers check: USB unplugged while wiring; one GND pin wired to the blue rail; button on diagonal legs; LED long leg in D7's row; light on only while held.
 
 ⚠️ WATCH OUT: Light stays on all the time: the button is on two legs that are already joined. Turn it 90 degrees or use diagonal legs.
 
@@ -624,32 +649,32 @@ Stuck more than 2 minutes: check the wiring with the co-pilot card's table, then
 
 "You could hang more gadgets on the same two wires. Each one has an address, like a house number. Our screen lives at 0x3C."
 
-🔗 ANALOGY: A street with houses. The mail carrier (the ESP32) walks one street (two wires) and delivers by house number.
+🔗 ANALOGY: A street with houses. The mail carrier (the ESP8266) walks one street (two wires) and delivers by house number.
 
 ❓ ASK: "If two gadgets share the wires, how does the board know who it's talking to?" (The address.)
 
 ⏱️ TIME: 2 minutes.`, "Part 3");
   img(s, "concept/i2c.png", { x: M, y: 1.85, w: 8.3, h: 8.3 * 590 / 1000 },
-    "The ESP32 with two wires, SDA on GPIO 21 and SCL on GPIO 22, running to the OLED at address 0x3C (boxed) and to two dashed example devices not in the kit.");
+    "The ESP8266 with two wires, SDA on D2 and SCL on D1, running to the OLED at address 0x3C (boxed) and to two dashed example devices not in the kit.");
   card(s, "WORD TO KNOW", [[{ text: "Address", b: true }, { text: ": a device's house number, like " }, { text: "0x3C", mono: true }]],
     { x: 9.2, y: 2.2, w: 3.55, h: 2.2, fs: 18 });
 }
 { // 20 wiring
   const s = content("PART 3 · WIRING", "Four wires connect the screen", `
-"Unplug first. Keep your button and white LED. Add four wires to the screen: GND to the blue rail, VCC to 3V3, SCL to 22, SDA to 21."
+"Unplug first. Keep your button and white LED. Add four wires to the screen: GND to the blue rail, VCC to 3V3, SCL to D1, SDA to D2."
 
 "Read the letters printed on your screen: some screens put the pins in a different order."
 
 ⚠️ WATCH OUT: VCC on 5V instead of 3V3, and SDA and SCL swapped, cause almost every blank screen today.
 
 ⏱️ TIME: 1 minute.`, "Part 3");
-  wiring(s, 3, { x: 2.9, y: 1.8, w: 7.5 });
+  wiring(s, 3, { x: M, y: 1.6, w: W - 2 * M, h: 5.7 });
 }
 { // 21 I2C scan
   const s = content("PART 3 · CODE", "The scan lists every device that answers", `
 "Before we write on the screen, we check it's there. The scan knocks on every address from 1 to 126. When endTransmission comes back 0, someone answered."
 
-"Open the Serial Monitor at 115200 and press the EN button on the board. You should see 0x3C."
+"Open the Serial Monitor at 115200 and press the RST button on the board. You should see 0x3C."
 
 ❓ ASK: "What would the scan print with the screen unplugged?" (Nothing found.)
 
@@ -675,9 +700,9 @@ Stuck more than 2 minutes: check the wiring with the co-pilot card's table, then
   oled(s, "hello", { x: 8.35, y: 2.0, w: 4.4 }, "The OLED screen showing Hello on the top line and KidzMash on the bottom line.");
 }
 build(3, "Find the screen and say hello", ["Unplug the USB cable", "Wire the screen's four pins", "Upload 03_hello_kidzmash",
-  "Open Serial Monitor at 115200", "Press EN, look for 0x3C"], "hello",
+  "Open Serial Monitor at 115200", "Press RST, look for 0x3C"], "hello",
   [[{ text: "Level up: ", b: true }, { text: "your name, big and centred." }], [{ text: "Boss: ", b: true }, { text: "a scrolling banner." }]], `
-🧪 LAB: Helpers check: VCC on 3V3, SDA on 21, SCL on 22, GND on the rail; Serial Monitor at 115200; scan shows 0x3C; words on the screen.
+🧪 LAB: Helpers check: VCC on 3V3, SDA on D2, SCL on D1, GND on the rail; Serial Monitor at 115200; scan shows 0x3C; words on the screen.
 
 ⚠️ WATCH OUT: Compile error "Adafruit_SSD1306.h: No such file": the library isn't installed. Library Manager, search Adafruit SSD1306, Install All.
 
@@ -699,7 +724,7 @@ The Serial Monitor tells you which kind of problem: "Found a device at 0x3C" mea
 
 ⏱️ TIME: As needed.`, "Part 3");
   table(s, [["Screen pin", "Goes to", "Common mistake"], ["VCC", "3V3", "Plugged into 5V or GND"], ["GND", "GND rail", "Rail not wired to the board's GND"],
-    ["SDA", "GPIO 21", "Swapped with SCL"], ["SCL", "GPIO 22", "Swapped with SDA"]], { x: M, y: 1.95, w: 12.1, fs: 20, rowH: 0.72 }, [2.6, 3.0, 6.5]);
+    ["SDA", "D2", "Swapped with SCL"], ["SCL", "D1", "Swapped with SDA"]], { x: M, y: 1.95, w: 12.1, fs: 20, rowH: 0.72 }, [2.6, 3.0, 6.5]);
   card(s, "TRY IT", "Serial Monitor says 0x3C? The wires are fine: check the code.", { x: M, y: 5.8, w: 12.1, h: 0.95, fs: 18 });
 }
 
@@ -712,12 +737,12 @@ The Serial Monitor tells you which kind of problem: "Found a device at 0x3C" mea
 
 "Unplug, then add the blue LED: long leg to 26, short leg to the blue rail."
 
-⚠️ WATCH OUT: 25 and 26 sit next to each other. Make sure white is on 25 and blue on 26, or the lights swap.
+⚠️ WATCH OUT: D0 is at the far end of the board from D7. Make sure white is on D7 and blue on D0, or the lights swap.
 
 ⏱️ TIME: Clock target: Part 4 runs 1:00 to 1:15. By 1:15 every board rolls 1 to 20. This slide: 1 minute.
 
 🔄 TRANSITION: from the screen build: "Your screen can show any number. Let's make it pick one."`, "Part 4");
-  wiring(s, 4, { x: 2.9, y: 1.8, w: 7.0 });
+  wiring(s, 4, { x: M, y: 1.55, w: W - 2 * M, h: 4.95 });
   strip(s, 4);
 }
 { // 26 Roll code
@@ -745,17 +770,22 @@ The Serial Monitor tells you which kind of problem: "Found a device at 0x3C" mea
 ⏱️ TIME: 2 minutes.
 
 📚 SOURCE: Serial line is the sketch's real print format; the number in it is a sample.`, "Part 4");
-  code(s, "crit", { x: M, y: 1.95, w: 8.2 }, { fs: 16 });
-  oled(s, "roll20", { x: 7.0, y: 4.25, w: 5.75 }, "The OLED screen showing D20 and a big 20: a critical hit.");
-  label(s, "Serial Monitor · 115200", { x: M, y: 4.3, w: 5.5, h: 0.4 });
-  consoleBox(s, "Rolled a 20", { x: M, y: 4.75, w: 5.5, h: 0.75, fs: 18 });
+  const cp = code(s, "roll-pins", { x: M, y: 1.6, w: 5.6 }, { fs: 16 });
+  code(s, "crit", { x: M, y: 1.6 + cp.h + 0.5, w: 7.0 }, { fs: 14 });
+  oled(s, "roll20", { x: M, y: 4.6, w: 4.2 }, "The OLED screen showing D20 and a big 20: a critical hit.");
+  consoleBox(s, "Rolled a 20", { x: M, y: 6.0, w: 4.2, h: 0.6, fs: 16 });
+  const wb = wiring(s, 4, { x: 7.7, y: 1.5, w: 5.2, h: 5.75 }, "Project 4 on the breadboard. Arrows run from ROLL_BUTTON to D5, WHITE_LED to D7 and BLUE_LED to D0.");
+  pinArrow(s, cp, 1, wb, "D5");
+  pinArrow(s, cp, 2, wb, "D7");
+  pinArrow(s, cp, 3, wb, "D0");
+  img(s, "ir/led.jpg", { x: 11.75, y: 0.2, w: 1.15, h: 1.15, contain: true }, "A white and a blue LED from the kit.");
 }
-build(4, "Add the blue LED and roll", ["Unplug the USB cable", "Blue LED: long leg to 26", "Upload 04_roll_d20",
+build(4, "Add the blue LED and roll", ["Unplug the USB cable", "Blue LED: long leg to D0", "Upload 04_roll_d20",
   "Press ROLL", "Keep rolling for a 20"], "roll",
   [[{ text: "Level up: ", b: true }, { text: "show CRITICAL! and FUMBLE." }], [{ text: "Boss: ", b: true }, { text: "hold ROLL to keep rolling." }]], `
-🧪 LAB: Helpers check: blue LED long leg in GPIO 26's row; ROLL shows a number; white LED on 20 and blue on 1 (ask the kid to keep rolling until one happens).
+🧪 LAB: Helpers check: blue LED long leg in D0's row; ROLL shows a number; white LED on 20 and blue on 1 (ask the kid to keep rolling until one happens).
 
-⚠️ WATCH OUT: Lights swapped: the LEDs are on each other's pins (25/26).
+⚠️ WATCH OUT: Lights swapped: the LEDs are on each other's pins (D7/D0).
 
 Stuck more than 2 minutes: load the finished 04_roll_d20 again unchanged and upload; if that works, compare their edits.
 
@@ -764,7 +794,7 @@ Stuck more than 2 minutes: load the finished 04_roll_d20 again unchanged and upl
 ⏱️ TIME: 10 minutes. Target: by 1:15 every board rolls.
 
 🔄 TRANSITION: "Leave everything plugged in. Five-minute break."`,
-  { stuck: "Lights swapped? White on 25, blue on 26." });
+  { stuck: "Lights swapped? White on D7, blue on D0." });
 { // 29 Break
   const s = dark("Stretch break", `
 "Five minutes. Leave your board plugged in so it's ready. Stretch, get water, then come back to your seat."
@@ -784,7 +814,7 @@ Use the break to help anyone behind: load 04_roll_d20 on their board so they rej
   const s = content("PART 5 · PREDICT!", "Can a computer roll a fair die?", `
 "Computers follow instructions exactly. Same instructions, same answer, every time. So how can one roll a dice fairly?"
 
-❓ ASK: Thumbs up: "a computer can roll fairly". Thumbs down: "it's faking it". (Most say faking it. Both are partly right: some computer random is a math trick, and the ESP32 also has a built-in random number maker that nobody can predict. The next two slides show both.)
+❓ ASK: Thumbs up: "a computer can roll fairly". Thumbs down: "it's faking it". (Most say faking it. Both are partly right: some computer random is a math trick, and the ESP8266 also has a built-in random number maker that nobody can predict. The next two slides show both.)
 
 👥 PAIR-SHARE: (metacognition) "Tell your neighbour your guess and why. After the demo, check: what surprised you?"
 
@@ -828,7 +858,7 @@ Use the break to help anyone behind: load 04_roll_d20 on their board so they rej
 
 📚 SOURCE: Minecraft Wiki, "Seed (level generation)": "Setting and reusing a seed from one world generates the same world." https://minecraft.fandom.com/wiki/Seed_(level_generation)
 
-📚 SOURCE: ESP32 Arduino core WMath.cpp: random() uses the chip's hardware random number generator (esp_random) unless randomSeed() was called. https://github.com/espressif/arduino-esp32/blob/master/cores/esp32/WMath.cpp
+📚 SOURCE: ESP8266 Arduino core WMath.cpp: random() uses the chip's hardware random number register (RANDOM_REG32) unless randomSeed() was called. https://github.com/esp8266/Arduino/blob/master/cores/esp8266/WMath.cpp
 
 📝 TODO: Insert a Minecraft world screenshot (your own, from a seed you choose; alt text "A Minecraft world generated from a seed").`, "Part 5");
   imageFrame(s, "Minecraft world from a seed", { x: M, y: 1.85, w: 7.2, h: 4.0 });
@@ -841,12 +871,12 @@ Use the break to help anyone behind: load 04_roll_d20 on their board so they rej
 }
 { // 33 Wiring DIE-TYPE
   const s = content("PART 5 · WIRING", "A second button picks the die", `
-"Last part. Unplug, then add the DIE-TYPE button: pin 18 to the blue rail, same as ROLL."
+"Last part. Unplug, then add the DIE-TYPE button: pin D6 to the blue rail, same as ROLL."
 
-⚠️ WATCH OUT: Pin 18 is in the right-hand row, five pins above pin 4. Count from the printed labels.
+⚠️ WATCH OUT: Pin 18 is in the right-hand row, five pins above pin D5. Count from the printed labels.
 
 ⏱️ TIME: 1 minute.`, "Part 5");
-  wiring(s, 5, { x: 2.9, y: 1.8, w: 7.5 });
+  wiring(s, 5, { x: M, y: 1.6, w: W - 2 * M, h: 5.7 });
 }
 { // 34 Dice bag code
   const s = content("PART 5 · CODE", "DIE-TYPE moves to the next die in the list", `
@@ -865,10 +895,10 @@ Use the break to help anyone behind: load 04_roll_d20 on their board so they rej
   oled(s, "dragon_fire", { x: 8.6, y: 3.6, w: 4.15 }, "The dragon breathing fire across the screen to reveal KidzMash D20.");
   label(s, "dragon.h draws the dragon", { x: 8.6, y: 4.95, w: 4.15, h: 0.45, fs: 16, color: K.ink });
 }
-build(5, "Add DIE-TYPE and finish your dice bag", ["Unplug the USB cable", "Wire DIE-TYPE: pin 18 to GND rail",
+build(5, "Add DIE-TYPE and finish your dice bag", ["Unplug the USB cable", "Wire DIE-TYPE: pin D6 to GND rail",
   "Upload 05_dice_bag", "Watch the dragon", "Pick a die, then ROLL"], "dice-bag",
   [[{ text: "Level up: ", b: true }, { text: "fire reveals every roll." }], [{ text: "Boss: ", b: true }, { text: "draw your own sprite, or test fairness." }]], `
-🧪 LAB: Helpers check: DIE-TYPE on GPIO 18 and the rail; dragon plays at power-on; DIE-TYPE cycles D2 to D20; ROLL respects the die; white LED on the highest number, blue on a 1.
+🧪 LAB: Helpers check: DIE-TYPE on D6 and the rail; dragon plays at power-on; DIE-TYPE cycles D2 to D20; ROLL respects the die; white LED on the highest number, blue on a 1.
 
 ⚠️ WATCH OUT: Compile error about dragon.h: the kid opened only the .ino file outside its folder. Open the whole 05_dice_bag folder so both tabs show.
 
