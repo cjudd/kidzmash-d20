@@ -57,7 +57,7 @@ pres.defineSlideMaster({ title: "Quest", background: { path: asset("fantasy/parc
     fontFace: FANTASY, fontSize: 54, bold: true, color: INK, valign: "bottom", align: "left", margin: 0 }, text: "" } }] });
 pres.defineSlideMaster({ title: "Content", background: { color: K.bg },
   objects: [{ placeholder: { options: { name: "title", type: "title", x: M, y: 0.72, w: W - 2 * M, h: 1.05,
-    fontFace: HEAD, fontSize: 36, bold: true, color: K.deep, valign: "top", align: "left", margin: 0 }, text: "" } }] });
+    fontFace: HEAD, fontSize: 30, bold: true, color: K.deep, valign: "top", align: "left", margin: 0 }, text: "" } }] });
 
 let deco = 0;
 const D = () => `deco_${++deco}`;
@@ -80,7 +80,7 @@ function questTitle(headline, notes, section) {
 }
 function questTag(s, text) {
   img(s, "fantasy/parchment-tag.png", { x: W - M - 2.7, y: 0.1, w: 2.7, h: 0.54, name: D() });
-  s.addText(text, { x: W - M - 2.7, y: 0.1, w: 2.7, h: 0.54, fontFace: FANTASY, fontSize: 18, bold: true, color: INK,
+  s.addText(text, { x: W - M - 2.7, y: 0.1, w: 2.7, h: 0.54, fontFace: FANTASY, fontSize: 16, bold: true, color: INK,
     align: "center", valign: "middle", margin: 0, isTextBox: true, objectName: "Quest tag" });
 }
 function dark(headline, notes, section) {
@@ -99,7 +99,7 @@ function card(s, label, body, o) {
   lines.forEach((ln, i) => {
     const parts = Array.isArray(ln) ? ln : [{ text: ln }];
     parts.forEach((p, j) => runs.push({ text: p.text, options: { fontFace: p.mono ? MONO : (darkc ? HEAD : BODY),
-      fontSize: o.fs || 24, bold: !!p.b, color: c, breakLine: j === parts.length - 1 && i < lines.length - 1 } }));
+      fontSize: o.fs || 20, bold: !!p.b, color: c, breakLine: j === parts.length - 1 && i < lines.length - 1 } }));
   });
   s.addText(runs, { x: o.x, y: o.y, w: o.w, h: o.h, shape: pres.shapes.ROUNDED_RECTANGLE, rectRadius: 0.08,
     fill: { color: fill }, margin: [8, 14, 8, 14], valign: "middle", paraSpaceAfter: 2, objectName: `Card ${label}` });
@@ -127,7 +127,7 @@ function codeRuns(src, fs) {
 // Code box quoted from the manifest, with highlight boxes from its slide line numbers.
 function code(s, id, o, opts = {}) {
   const sn = SNIP[id]; if (!sn) throw new Error("no snippet " + id);
-  const fs = opts.fs || 22, lh = fs * 1.2 / 72, pad = 0.15, cw = fs * 0.6 / 72;
+  const fs = opts.fs || 18, lh = fs * 1.2 / 72, pad = 0.15, cw = fs * 0.6 / 72;
   const lines = sn.code.split("\n");
   const h = o.h || (pad * 2 + lines.length * lh + 0.05);
   const need = Math.max(...lines.map(l => l.length)) * cw + pad * 2 + 0.25;
@@ -147,10 +147,10 @@ function code(s, id, o, opts = {}) {
 }
 function consoleBox(s, text, o) {
   s.addText(text, { x: o.x, y: o.y, w: o.w, h: o.h, fill: { color: "000000" }, color: "FFFFFF", fontFace: MONO,
-    fontSize: o.fs || 20, margin: 12, valign: "top", isTextBox: true, objectName: "Serial Monitor output" });
+    fontSize: o.fs || 16, margin: 12, valign: "top", isTextBox: true, objectName: "Serial Monitor output" });
 }
 function label(s, text, o) {
-  s.addText(text, { x: o.x, y: o.y, w: o.w, h: o.h || 0.4, fontFace: BODY, fontSize: o.fs || 18, bold: true,
+  s.addText(text, { x: o.x, y: o.y, w: o.w, h: o.h || 0.4, fontFace: BODY, fontSize: o.fs || 16, bold: true,
     color: o.color || K.muted, margin: 0, isTextBox: true, align: o.align || "left", objectName: o.name || "Label",
     valign: "top" });
 }
@@ -167,19 +167,19 @@ function imageFrame(s, desc, o) {
 }
 function steps(s, items, o) {
   s.addText(items.map((t, j) => ({ text: t, options: { bullet: { type: "number" }, breakLine: j < items.length - 1,
-    paraSpaceAfter: o.gap || 10 } })), { x: o.x, y: o.y, w: o.w, h: o.h, fontFace: BODY, fontSize: o.fs || 24, color: K.ink,
+    paraSpaceAfter: o.gap || 10 } })), { x: o.x, y: o.y, w: o.w, h: o.h, fontFace: BODY, fontSize: o.fs || 20, color: K.ink,
     margin: 0, valign: "top", isTextBox: true, objectName: o.name || "Steps" });
 }
 function bullets(s, items, o) {
   s.addText(items.map((t, j) => ({ text: t, options: { bullet: true, breakLine: j < items.length - 1,
-    paraSpaceAfter: 10 } })), { x: o.x, y: o.y, w: o.w, h: o.h, fontFace: BODY, fontSize: o.fs || 24, color: K.ink,
+    paraSpaceAfter: 10 } })), { x: o.x, y: o.y, w: o.w, h: o.h, fontFace: BODY, fontSize: o.fs || 20, color: K.ink,
     margin: 0, valign: "top", isTextBox: true, objectName: o.name || "List" });
 }
 function table(s, rows, o, colW) {
   const hdr = rows[0].map(t => ({ text: t, options: { bold: true, color: "FFFFFF", fill: { color: K.deep } } }));
   const body = rows.slice(1).map((r, ri) => r.map(c => ({ text: c, options: { fill: { color: ri % 2 ? K.panel : K.bg },
     fontFace: /^GPIO|^3V3|^GND|^0x/.test(c) ? MONO : BODY } })));
-  s.addTable([hdr, ...body], { x: o.x, y: o.y, w: o.w, colW, fontFace: BODY, fontSize: o.fs || 22, color: K.ink,
+  s.addTable([hdr, ...body], { x: o.x, y: o.y, w: o.w, colW, fontFace: BODY, fontSize: o.fs || 18, color: K.ink,
     border: { type: "solid", color: "A0ACAA", pt: 0.75 }, margin: [5, 10, 5, 10], valign: "middle", rowH: o.rowH });
 }
 // Mission map strip (kids-workshop §6): 5 quests, the current one highlighted.
@@ -191,7 +191,7 @@ function strip(s, current, o = {}) {
     const on = i + 1 === current, done = i + 1 < current;
     s.addText(`${i + 1}  ${q}`, { x: x0 + i * (w + gap), y, w, h, shape: pres.shapes.ROUNDED_RECTANGLE, rectRadius: 0.1,
       fill: { color: on ? K.deep : (done ? K.def : K.panel) }, color: on ? "FFFFFF" : K.ink, fontFace: BODY,
-      fontSize: 18, bold: on, align: "center", valign: "middle", margin: 0, objectName: `Quest ${i + 1}${on ? " (now)" : ""}` });
+      fontSize: 16, bold: on, align: "center", valign: "middle", margin: 0, objectName: `Quest ${i + 1}${on ? " (now)" : ""}` });
   });
 }
 function oled(s, file, o, alt) {
@@ -209,13 +209,13 @@ function wiring(s, p, o) {
 // Build-step slide (style §4.11)
 function build(p, headline, stepList, expectId, doneEarly, notes, extra = {}) {
   const s = content(`PART ${p} · BUILD IT`, headline, notes, sec(`Part ${p}`));
-  steps(s, stepList, { x: M, y: 1.9, w: 6.1, h: 2.85, fs: 24, gap: 6 });
-  card(s, "IT WORKS WHEN", EXPECT[expectId], { x: M, y: 4.8, w: 6.1, h: 1.05, fs: 22 });
-  card(s, "DONE EARLY?", doneEarly, { x: M, y: 5.95, w: 6.1, h: 1.15, fs: 20 });
+  steps(s, stepList, { x: M, y: 1.9, w: 6.1, h: 2.85, fs: 20, gap: 6 });
+  card(s, "IT WORKS WHEN", EXPECT[expectId], { x: M, y: 4.8, w: 6.1, h: 1.05, fs: 18 });
+  card(s, "DONE EARLY?", doneEarly, { x: M, y: 5.95, w: 6.1, h: 1.15, fs: 16 });
   if (p === 1) img(s, "wiring-big/wiring-p1.png", { x: 7.9, y: 1.85, w: 4.4, h: 4.4 * 520 / 560 },
     "The ESP32 board. The blue light on the board is already wired to GPIO 2, so Project 1 needs no wires.");
   else wiring(s, p, { x: 6.9, y: 1.85, w: 5.85 });
-  if (extra.stuck) card(s, "NOT WORKING?", extra.stuck, { x: 6.9, y: 6.0, w: 5.85, h: 1.1, fs: 20 });
+  if (extra.stuck) card(s, "NOT WORKING?", extra.stuck, { x: 6.9, y: 6.0, w: 5.85, h: 1.1, fs: 16 });
   return s;
 }
 
@@ -264,11 +264,11 @@ Cut line: if setup overruns, Part 5's core shrinks to the D6 and the D20 and the
     line: { color: RUST, width: 3 }, objectName: D() });
   s.addShape(pres.shapes.RECTANGLE, { x: 0.42, y: 0.42, w: W - 0.84, h: 7.5 - 0.84, fill: { type: "none" },
     line: { color: RUST, width: 1 }, objectName: D() });
-  s.addText("A KIDZMASH QUEST FOR BRAVE MAKERS", { x: M + 0.35, y: 0.95, w: 7.6, h: 0.4, fontFace: BODY, fontSize: 18,
+  s.addText("A KIDZMASH QUEST FOR BRAVE MAKERS", { x: M + 0.35, y: 0.95, w: 7.6, h: 0.4, fontFace: BODY, fontSize: 16,
     bold: true, charSpacing: 2, color: RUST, margin: 0, isTextBox: true, objectName: "Eyebrow" });
   s.addText("Build your own magic dice that glow, roll and breathe fire", { x: M + 0.35, y: 3.35, w: 7.4, h: 1.0, fontFace: BODY,
-    fontSize: 26, color: INK, margin: 0, isTextBox: true, objectName: "Hook", valign: "top" });
-  s.addText("KidzMash 2027", { x: M + 0.35, y: 4.95, w: 6, h: 0.45, fontFace: BODY, fontSize: 22, color: RUST, margin: 0, isTextBox: true, objectName: "Event" });
+    fontSize: 22, color: INK, margin: 0, isTextBox: true, objectName: "Hook", valign: "top" });
+  s.addText("KidzMash 2027", { x: M + 0.35, y: 4.95, w: 6, h: 0.45, fontFace: BODY, fontSize: 18, color: RUST, margin: 0, isTextBox: true, objectName: "Event" });
   // Chris's signature font. Install Rastanty Cortez on the presenting machine and embed fonts on save.
   s.addText("Christopher M. Judd", { x: M + 0.35, y: 5.45, w: 7, h: 0.9, fontFace: "Rastanty Cortez", fontSize: 40, color: INK, margin: 0, isTextBox: true, objectName: "Speaker", valign: "top" });
   img(s, "fantasy/d20.png", { x: 8.55, y: 0.7, w: 4.1, h: 4.1 },
@@ -295,13 +295,21 @@ Hold up the finished dice bag and power-cycle it so the room watches the dragon 
 📝 TODO: Insert a close-up photo of the finished dice bag with the dragon on its screen (alt text: "The finished dice bag on a breadboard, its small screen showing a pixel-art dragon breathing fire").`, "Opening");
   imageFrame(s, "the finished dice bag with the dragon on its screen", { x: M, y: 1.75, w: 7.8, h: 5.2 });
   oled(s, "dragon_title", { x: 8.75, y: 2.6, w: 4.0 }, "The dice bag's screen: a pixel-art dragon next to the words KidzMash D20.");
-  label(s, "You build it. You code it. You take it home.", { x: 8.75, y: 4.0, w: 4.0, h: 1.2, fs: 24, color: K.ink });
+  label(s, "You build it. You code it. You take it home.", { x: 8.75, y: 4.0, w: 4.0, h: 1.2, fs: 20, color: K.ink });
 }
 { // 3 Today you'll build + mission map
   const s = content("TODAY YOU'LL BUILD", "Five quests turn a bare board into a dice bag", `
 "Here's the plan. Five quests. Each one adds a part and a little code. If you fall behind, you can jump ahead: every quest has its own finished sketch."
 
-Read the four lines aloud. Point at the strip: "This strip shows up again at the start of each quest so you know how far you've come."
+Read the four lines aloud with energy. Point at the strip: "This strip shows up again at the start of each quest so you know how far you've come."
+
+🎯 ADULT OBJECTIVES (for you, parents and organisers; not on the slide). By the end, learners can:
+• Wire an LED, a button and an I2C screen to a microcontroller from a pin table (Apply)
+• Explain why a pressed INPUT_PULLUP button reads LOW (Understand)
+• Change constants in a sketch to change how a device behaves (Apply)
+• Compare a seeded random sequence with the chip's hardware random numbers (Analyze)
+• Debug a build that doesn't work, using the troubleshooting checklist (Analyze)
+• Feel confident they can build a control device (affective; fist-to-five at start and end)
 
 ❓ ASK: "Who has used a screen like this before?" (Watches, game controllers. We'll see some real ones in quest 3.)
 
@@ -309,11 +317,11 @@ Read the four lines aloud. Point at the strip: "This strip shows up again at the
 
 📝 TODO: Insert a photo of the finished build: board, screen showing KidzMash D20, two buttons and two LEDs on the half-size breadboard (alt text: "The finished dice bag: an ESP32 on a breadboard with a small screen, two buttons and a white and a blue LED").`, "Opening");
   imageFrame(s, "the finished dice bag build", { x: M, y: 1.8, w: 5.6, h: 4.4 });
-  s.addText("You'll be able to:", { x: 6.6, y: 1.85, w: 6.1, h: 0.5, fontFace: BODY, fontSize: 24, bold: true,
+  s.addText("Today you will:", { x: 6.6, y: 1.85, w: 6.1, h: 0.5, fontFace: BODY, fontSize: 20, bold: true,
     color: K.deep, margin: 0, isTextBox: true, objectName: "Lead-in" });
-  bullets(s, ["Draw words and pictures on a tiny screen", "Wire buttons and lights, then upload code", "Explain why a pressed button reads LOW",
-    "Find and fix a broken build"], { x: 6.6, y: 2.45, w: 6.1, h: 2.8 });
-  s.addText(LINK, { x: 6.6, y: 5.55, w: 6.1, h: 0.45, fontFace: MONO, fontSize: 18, color: K.muted, margin: 0,
+  bullets(s, ["Make lights flash at the press of a button", "Put your own words and pictures on a screen",
+    "Roll any die from a D2 to a D20", "Unleash a fire-breathing dragon"], { x: 6.6, y: 2.45, w: 6.1, h: 2.8 });
+  s.addText(LINK, { x: 6.6, y: 5.55, w: 6.1, h: 0.45, fontFace: MONO, fontSize: 16, color: K.muted, margin: 0,
     isTextBox: true, objectName: "Handout link", hyperlink: { url: "https://" + LINK } });
   strip(s, 0);
 }
@@ -337,11 +345,11 @@ The LED card: "Our white and blue LEDs skip the resistor only because this board
   rules.forEach(([t, f], i) => {
     const x = M + (i % 2) * 6.15, y = 1.9 + Math.floor(i / 2) * 1.2;
     s.addText([{ text: f === K.warn ? "WATCH OUT" : "DO THIS", options: { fontSize: 14, bold: true, charSpacing: 1.5, breakLine: true } },
-      { text: t, options: { fontSize: 24 } }], { x, y, w: 5.95, h: 1.05, shape: pres.shapes.ROUNDED_RECTANGLE, rectRadius: 0.08,
+      { text: t, options: { fontSize: 20 } }], { x, y, w: 5.95, h: 1.05, shape: pres.shapes.ROUNDED_RECTANGLE, rectRadius: 0.08,
       fill: { color: f }, color: K.ink, fontFace: BODY, margin: [6, 14, 6, 14], valign: "middle", objectName: `Rule ${i + 1}` });
   });
   card(s, "WATCH OUT", "No resistor on our LEDs works only for white or blue LEDs on a 3.3 V board. Red, green or 5 V? Add a 220–330 Ω resistor.",
-    { x: M + 6.15, y: 4.3, w: 5.95, h: 2.4, fs: 22 });
+    { x: M + 6.15, y: 4.3, w: 5.95, h: 2.4, fs: 18 });
 }
 { // 5 Kit
   const s = content("MEET YOUR KIT", "Seven parts make one dice bag", `
@@ -373,7 +381,7 @@ The LED card: "Our white and blue LEDs skip the resistor only because this board
     s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x, y, w: cw, h: ch, rectRadius: 0.08, fill: { color: K.panel }, line: { type: "none" }, objectName: D() });
     if (f) img(s, f, { x: x + 0.3, y: y + 0.12, w: cw - 0.6, h: 1.35, contain: true }, `${n} from the kit`);
     else imageFrame(s, n, { x: x + 0.15, y: y + 0.1, w: cw - 0.3, h: 1.4 });
-    s.addText([{ text: n, options: { bold: true, breakLine: true, fontSize: 20 } }, { text: job, options: { fontSize: 18 } }],
+    s.addText([{ text: n, options: { bold: true, breakLine: true, fontSize: 16 } }, { text: job, options: { fontSize: 16 } }],
       { x: x + 0.1, y: y + 1.55, w: cw - 0.2, h: 0.75, fontFace: BODY, color: K.ink, align: "center", margin: 0,
         fill: { color: K.panel }, isTextBox: true, objectName: `Part ${n}`, valign: "top" });
   });
@@ -397,7 +405,7 @@ The LED card: "Our white and blue LEDs skip the resistor only because this board
 🔄 TRANSITION: "Hands off your boards, eyes up here. Let's get your laptop talking to it."`, "Part 1");
   img(s, "wiring-big/wiring-p1.png", { x: 4.6, y: 1.75, w: 5.0, h: 5.0 * 520 / 560 },
     "The ESP32 board with its 38 pins labelled. GPIO 2 is highlighted: it is wired to the blue light on the board.");
-  card(s, "WORD TO KNOW", [[{ text: "Pin", b: true }, { text: ": a metal leg the code can switch on or off" }]], { x: M, y: 1.8, w: 3.6, h: 2.2, fs: 24 });
+  card(s, "WORD TO KNOW", [[{ text: "Pin", b: true }, { text: ": a metal leg the code can switch on or off" }]], { x: M, y: 1.8, w: 3.6, h: 2.2, fs: 20 });
   strip(s, 1);
 }
 { // 7 Setup
@@ -437,8 +445,8 @@ Point at the box: "This number is how long it waits. 500 milliseconds is half a 
     { text: "loop()", options: { fontFace: MONO, bold: true } }, { text: " runs forever", options: { breakLine: true } },
     { text: "HIGH", options: { fontFace: MONO, bold: true } }, { text: " = on,  ", options: {} },
     { text: "LOW", options: { fontFace: MONO, bold: true } }, { text: " = off", options: {} }],
-    { x: 7.9, y: 2.0, w: 4.8, h: 2.0, fontFace: BODY, fontSize: 24, color: K.ink, margin: 0, isTextBox: true, objectName: "Key", paraSpaceAfter: 10 });
-  card(s, "TRY IT", "1000 = one second. What number makes it flash like crazy?", { x: 7.9, y: 4.4, w: 4.8, h: 1.4, fs: 22 });
+    { x: 7.9, y: 2.0, w: 4.8, h: 2.0, fontFace: BODY, fontSize: 20, color: K.ink, margin: 0, isTextBox: true, objectName: "Key", paraSpaceAfter: 10 });
+  card(s, "TRY IT", "1000 = one second. What number makes it flash like crazy?", { x: 7.9, y: 4.4, w: 4.8, h: 1.4, fs: 18 });
 }
 build(1, "Upload Blink, then make it yours", ["Plug in the board", "Open 01_blink", "Click Upload (the arrow)",
   "Wait for \"Done uploading\"", "Change 500, upload again"], "blink",
@@ -472,7 +480,7 @@ The co-pilot card has the driver link: wch-ic.com, file CH343SER.
 ⏱️ TIME: As needed, 1–2 minutes.`, "Part 1");
   table(s, [["Problem", "Fix"], ["No port on Windows", "Install the CH343SER driver, then replug"], ["No port on any laptop", "Try another cable: some only charge"],
     ["Mac with only USB-C", "Use a USB-C adapter"], ["Which port is it?", "Unplug: the one that vanishes is the board"]],
-    { x: M, y: 1.95, w: 12.1, fs: 24, rowH: 0.75 }, [4.6, 7.5]);
+    { x: M, y: 1.95, w: 12.1, fs: 20, rowH: 0.75 }, [4.6, 7.5]);
 }
 
 // ======================================================================
@@ -522,8 +530,8 @@ The co-pilot card has the driver link: wch-ic.com, file CH343SER.
 ⏱️ TIME: 2 minutes.`, "Part 2");
   img(s, "concept/pullup.png", { x: M, y: 1.8, w: 8.6, h: 8.6 * 590 / 1040 },
     "Two panels showing the ESP32's hidden resistor pulling GPIO 4 up to 3.3 volts. Not pressed: the pin reads HIGH. Pressed: the button connects GPIO 4 to GND and the pin reads LOW; the button path is boxed.");
-  card(s, "WORD TO KNOW", [[{ text: "INPUT_PULLUP", mono: true, b: true }], [{ text: "listen, with the hidden resistor switched on" }]], { x: 9.45, y: 2.2, w: 3.3, h: 2.4, fs: 24 });
-  card(s, "DO THIS", "Two wires per button. No extra parts.", { x: 9.45, y: 4.85, w: 3.3, h: 1.4, fs: 22 });
+  card(s, "WORD TO KNOW", [[{ text: "INPUT_PULLUP", mono: true, b: true }], [{ text: "listen, with the hidden resistor switched on" }]], { x: 9.45, y: 2.2, w: 3.3, h: 2.4, fs: 20 });
+  card(s, "DO THIS", "Two wires per button. No extra parts.", { x: 9.45, y: 4.85, w: 3.3, h: 1.4, fs: 18 });
 }
 { // 14 Turn and tell
   const s = content("PART 2 · TURN AND TELL", "Tell your neighbour: why does pressed read LOW?", `
@@ -559,11 +567,11 @@ Read the diagram aloud slowly. Co-pilots read it again at the table, one row at 
 ❓ ASK: "What happens if we change LOW to HIGH here?" (The light is on when you're NOT pressing.) Let a fast finisher try it.
 
 ⏱️ TIME: 2 minutes.`, "Part 2");
-  code(s, "button-loop", { x: M, y: 1.95, w: 7.4 }, { fs: 20 });
+  code(s, "button-loop", { x: M, y: 1.95, w: 7.4 }, { fs: 16 });
   s.addText([{ text: "INPUT", options: { bold: true } }, { text: "  read the button", options: { breakLine: true } },
     { text: "DECIDE", options: { bold: true } }, { text: "  is it LOW?", options: { breakLine: true } },
     { text: "OUTPUT", options: { bold: true } }, { text: "  light on or off" }],
-    { x: 8.75, y: 2.0, w: 4.0, h: 2.2, fontFace: BODY, fontSize: 26, color: K.ink, margin: 0, isTextBox: true, objectName: "Input decide output", paraSpaceAfter: 12 });
+    { x: 8.75, y: 2.0, w: 4.0, h: 2.2, fontFace: BODY, fontSize: 22, color: K.ink, margin: 0, isTextBox: true, objectName: "Input decide output", paraSpaceAfter: 12 });
 }
 build(2, "Wire ROLL and make the light obey", ["Unplug the USB cable", "Wire ROLL: pin 4 to GND rail", "Wire white LED: long leg to 25",
   "Plug in and upload 02_button_led", "Hold ROLL"], "button",
@@ -605,8 +613,8 @@ Stuck more than 2 minutes: check the wiring with the co-pilot card's table, then
 📝 TODO: Insert an Arduboy photo (Arduboy press kit or Wikimedia Commons, check the licence; alt text "Arduboy, a credit-card-sized game console with a tiny OLED screen") and a Nintendo Switch OLED photo (Nintendo press image; alt text "Nintendo Switch OLED model").`, "Part 3");
   imageFrame(s, "Arduboy game console", { x: M, y: 1.85, w: 5.9, h: 3.6 });
   imageFrame(s, "Nintendo Switch OLED model", { x: 6.85, y: 1.85, w: 5.9, h: 3.6 });
-  label(s, "Arduboy: 1.3\" OLED, made with Arduino", { x: M, y: 5.55, w: 5.9, h: 0.5, fs: 22, color: K.ink });
-  label(s, "Switch OLED model: same idea, bigger", { x: 6.85, y: 5.55, w: 5.9, h: 0.5, fs: 22, color: K.ink });
+  label(s, "Arduboy: 1.3\" OLED, made with Arduino", { x: M, y: 5.55, w: 5.9, h: 0.5, fs: 18, color: K.ink });
+  label(s, "Switch OLED model: same idea, bigger", { x: 6.85, y: 5.55, w: 5.9, h: 0.5, fs: 18, color: K.ink });
   label(s, "Sources: Wikipedia \"Arduboy\"; nintendo.com", { x: M, y: 6.05, w: 6, h: 0.35, fs: 14, name: "Source" });
   strip(s, 3);
 }
@@ -624,7 +632,7 @@ Stuck more than 2 minutes: check the wiring with the co-pilot card's table, then
   img(s, "concept/i2c.png", { x: M, y: 1.85, w: 8.3, h: 8.3 * 590 / 1000 },
     "The ESP32 with two wires, SDA on GPIO 21 and SCL on GPIO 22, running to the OLED at address 0x3C (boxed) and to two dashed example devices not in the kit.");
   card(s, "WORD TO KNOW", [[{ text: "Address", b: true }, { text: ": a device's house number, like " }, { text: "0x3C", mono: true }]],
-    { x: 9.2, y: 2.2, w: 3.55, h: 2.2, fs: 22 });
+    { x: 9.2, y: 2.2, w: 3.55, h: 2.2, fs: 18 });
 }
 { // 20 wiring
   const s = content("PART 3 · WIRING", "Four wires connect the screen", `
@@ -646,9 +654,9 @@ Stuck more than 2 minutes: check the wiring with the co-pilot card's table, then
 ❓ ASK: "What would the scan print with the screen unplugged?" (Nothing found.)
 
 ⏱️ TIME: 2 minutes.`, "Part 3");
-  code(s, "i2c-scan", { x: M, y: 1.95, w: 7.6 }, { fs: 20 });
+  code(s, "i2c-scan", { x: M, y: 1.95, w: 7.6 }, { fs: 16 });
   label(s, "Serial Monitor · 115200", { x: M, y: 5.7, w: 6, h: 0.4 });
-  consoleBox(s, "Scanning I2C...\n  Found a device at 0x3C", { x: M, y: 6.1, w: 6.0, h: 0.95, fs: 20 });
+  consoleBox(s, "Scanning I2C...\n  Found a device at 0x3C", { x: M, y: 6.1, w: 6.0, h: 0.95, fs: 16 });
 }
 { // 22 Hello
   const s = content("PART 3 · CODE", "Change \"KidzMash\" and your own word appears", `
@@ -663,7 +671,7 @@ Stuck more than 2 minutes: check the wiring with the co-pilot card's table, then
 ⏱️ TIME: 2 minutes.
 
 📚 SOURCE: Screen picture is a pixel-accurate mock-up from the 03_hello_kidzmash sketch at the screen's real 128×32 size.`, "Part 3");
-  code(s, "hello", { x: M, y: 1.95, w: 7.4 }, { fs: 20 });
+  code(s, "hello", { x: M, y: 1.95, w: 7.4 }, { fs: 16 });
   oled(s, "hello", { x: 8.35, y: 2.0, w: 4.4 }, "The OLED screen showing Hello on the top line and KidzMash on the bottom line.");
 }
 build(3, "Find the screen and say hello", ["Unplug the USB cable", "Wire the screen's four pins", "Upload 03_hello_kidzmash",
@@ -691,8 +699,8 @@ The Serial Monitor tells you which kind of problem: "Found a device at 0x3C" mea
 
 ⏱️ TIME: As needed.`, "Part 3");
   table(s, [["Screen pin", "Goes to", "Common mistake"], ["VCC", "3V3", "Plugged into 5V or GND"], ["GND", "GND rail", "Rail not wired to the board's GND"],
-    ["SDA", "GPIO 21", "Swapped with SCL"], ["SCL", "GPIO 22", "Swapped with SDA"]], { x: M, y: 1.95, w: 12.1, fs: 24, rowH: 0.72 }, [2.6, 3.0, 6.5]);
-  card(s, "TRY IT", "Serial Monitor says 0x3C? The wires are fine: check the code.", { x: M, y: 5.8, w: 12.1, h: 0.95, fs: 22 });
+    ["SDA", "GPIO 21", "Swapped with SCL"], ["SCL", "GPIO 22", "Swapped with SDA"]], { x: M, y: 1.95, w: 12.1, fs: 20, rowH: 0.72 }, [2.6, 3.0, 6.5]);
+  card(s, "TRY IT", "Serial Monitor says 0x3C? The wires are fine: check the code.", { x: M, y: 5.8, w: 12.1, h: 0.95, fs: 18 });
 }
 
 // ======================================================================
@@ -737,10 +745,10 @@ The Serial Monitor tells you which kind of problem: "Found a device at 0x3C" mea
 ⏱️ TIME: 2 minutes.
 
 📚 SOURCE: Serial line is the sketch's real print format; the number in it is a sample.`, "Part 4");
-  code(s, "crit", { x: M, y: 1.95, w: 8.2 }, { fs: 20 });
+  code(s, "crit", { x: M, y: 1.95, w: 8.2 }, { fs: 16 });
   oled(s, "roll20", { x: 7.0, y: 4.25, w: 5.75 }, "The OLED screen showing D20 and a big 20: a critical hit.");
   label(s, "Serial Monitor · 115200", { x: M, y: 4.3, w: 5.5, h: 0.4 });
-  consoleBox(s, "Rolled a 20", { x: M, y: 4.75, w: 5.5, h: 0.75, fs: 22 });
+  consoleBox(s, "Rolled a 20", { x: M, y: 4.75, w: 5.5, h: 0.75, fs: 18 });
 }
 build(4, "Add the blue LED and roll", ["Unplug the USB cable", "Blue LED: long leg to 26", "Upload 04_roll_d20",
   "Press ROLL", "Keep rolling for a 20"], "roll",
@@ -764,7 +772,7 @@ Stuck more than 2 minutes: load the finished 04_roll_d20 again unchanged and upl
 Use the break to help anyone behind: load 04_roll_d20 on their board so they rejoin at Part 5.
 
 ⏱️ TIME: 5 minutes, 1:15 to 1:20.`, "Break");
-  s.addText("Leave your board plugged in", { x: M, y: 3.75, w: 7.2, h: 0.7, fontFace: BODY, fontSize: 28, color: "FFFFFF",
+  s.addText("Leave your board plugged in", { x: M, y: 3.75, w: 7.2, h: 0.7, fontFace: BODY, fontSize: 24, color: "FFFFFF",
     margin: 0, isTextBox: true, objectName: "Subtitle" });
   img(s, "oled/dragon_fly.png", { x: 8.3, y: 2.5, w: 4.5, h: 4.5 * 320 / 1088 }, "The pixel-art dragon flying in on the screen.");
 }
@@ -782,7 +790,7 @@ Use the break to help anyone behind: load 04_roll_d20 on their board so they rej
 
 ⏱️ TIME: Clock target: Part 5 runs 1:20 to 1:45. By 1:45 the dragon intro plays and DIE-TYPE switches dice. This slide: 1 minute.`, "Part 5");
   oled(s, "ready", { x: 3.2, y: 2.2, w: 6.9 }, "The screen asking: Press ROLL!");
-  label(s, "Thumbs up: fair.   Thumbs down: faking it.", { x: M, y: 4.6, w: 12.1, h: 0.6, fs: 28, color: K.ink, align: "center" });
+  label(s, "Thumbs up: fair.   Thumbs down: faking it.", { x: M, y: 4.6, w: 12.1, h: 0.6, fs: 24, color: K.ink, align: "center" });
   strip(s, 5);
 }
 { // 31 Seed demo
@@ -805,8 +813,8 @@ Use the break to help anyone behind: load 04_roll_d20 on their board so they rej
   code(s, "seed-const", { x: M, y: 1.95, w: 6.3 });
   code(s, "seed-setup", { x: M, y: 3.2, w: 6.3 });
   table(s, [["Roll", "1", "2", "3", "4", "5"], ["You", "", "", "", "", ""], ["Neighbour", "", "", "", "", ""]],
-    { x: 7.2, y: 1.95, w: 5.55, fs: 22, rowH: 0.7 }, [1.8, 0.75, 0.75, 0.75, 0.75, 0.75]);
-  card(s, "WORD TO KNOW", [[{ text: "Seed", b: true }, { text: ": the starting number for a math-trick random" }]], { x: 7.2, y: 4.45, w: 5.55, h: 1.3, fs: 22 });
+    { x: 7.2, y: 1.95, w: 5.55, fs: 18, rowH: 0.7 }, [1.8, 0.75, 0.75, 0.75, 0.75, 0.75]);
+  card(s, "WORD TO KNOW", [[{ text: "Seed", b: true }, { text: ": the starting number for a math-trick random" }]], { x: 7.2, y: 4.45, w: 5.55, h: 1.3, fs: 18 });
 }
 { // 32 Minecraft seeds (Chris's request, kept light)
   const s = content("PART 5 · RANDOM IN GAMES", "A seed makes the same world every time", `
@@ -825,10 +833,10 @@ Use the break to help anyone behind: load 04_roll_d20 on their board so they rej
 📝 TODO: Insert a Minecraft world screenshot (your own, from a seed you choose; alt text "A Minecraft world generated from a seed").`, "Part 5");
   imageFrame(s, "Minecraft world from a seed", { x: M, y: 1.85, w: 7.2, h: 4.0 });
   s.addText([{ text: "Same seed", options: { bold: true, breakLine: true } }, { text: "Same world, every time" }],
-    { x: 8.25, y: 2.0, w: 4.5, h: 1.1, fontFace: BODY, fontSize: 26, color: K.ink, margin: 0, isTextBox: true, objectName: "Seed caption" });
+    { x: 8.25, y: 2.0, w: 4.5, h: 1.1, fontFace: BODY, fontSize: 22, color: K.ink, margin: 0, isTextBox: true, objectName: "Seed caption" });
   s.addText([{ text: "No seed", options: { bold: true, breakLine: true } }, { text: "The chip picks something new" }],
-    { x: 8.25, y: 3.6, w: 4.5, h: 1.1, fontFace: BODY, fontSize: 26, color: K.ink, margin: 0, isTextBox: true, objectName: "No seed caption" });
-  card(s, "DO THIS", "Your dice bag uses no seed, so every roll is a surprise.", { x: M, y: 6.0, w: 12.1, h: 0.8, fs: 22 });
+    { x: 8.25, y: 3.6, w: 4.5, h: 1.1, fontFace: BODY, fontSize: 22, color: K.ink, margin: 0, isTextBox: true, objectName: "No seed caption" });
+  card(s, "DO THIS", "Your dice bag uses no seed, so every roll is a surprise.", { x: M, y: 6.0, w: 12.1, h: 0.8, fs: 18 });
   label(s, "Source: Minecraft Wiki \"Seed (level generation)\"", { x: M, y: 6.9, w: 12.1, h: 0.35, fs: 14, name: "Source" });
 }
 { // 33 Wiring DIE-TYPE
@@ -851,11 +859,11 @@ Use the break to help anyone behind: load 04_roll_d20 on their board so they rej
 ❓ ASK: "How would you add a D100?" (Add 100 to the list and change NUMBER_OF_DICE to 8.)
 
 ⏱️ TIME: 3 minutes.`, "Part 5");
-  code(s, "dice-array", { x: M, y: 1.95, w: 7.6 }, { fs: 20 });
-  code(s, "dice-type", { x: M, y: 3.05, w: 7.6 }, { fs: 20 });
+  code(s, "dice-array", { x: M, y: 1.95, w: 7.6 }, { fs: 16 });
+  code(s, "dice-type", { x: M, y: 3.05, w: 7.6 }, { fs: 16 });
   oled(s, "d4", { x: 8.6, y: 2.0, w: 4.15 }, "The screen after pressing DIE-TYPE: D4, press ROLL.");
   oled(s, "dragon_fire", { x: 8.6, y: 3.6, w: 4.15 }, "The dragon breathing fire across the screen to reveal KidzMash D20.");
-  label(s, "dragon.h draws the dragon", { x: 8.6, y: 4.95, w: 4.15, h: 0.45, fs: 20, color: K.ink });
+  label(s, "dragon.h draws the dragon", { x: 8.6, y: 4.95, w: 4.15, h: 0.45, fs: 16, color: K.ink });
 }
 build(5, "Add DIE-TYPE and finish your dice bag", ["Unplug the USB cable", "Wire DIE-TYPE: pin 18 to GND rail",
   "Upload 05_dice_bag", "Watch the dragon", "Pick a die, then ROLL"], "dice-bag",
@@ -880,7 +888,7 @@ Stuck more than 2 minutes: re-download 05_dice_bag and upload it unchanged.
 
 ⏱️ TIME: 5 minutes, 1:45 to 1:50.`, "Show");
   steps(s, ["Both pick D20", "Roll three times each", "Add up: highest total wins", "Show your partner one upgrade",
-    "Explain how you built it"], { x: M, y: 1.95, w: 6.2, h: 4.2, fs: 26 });
+    "Explain how you built it"], { x: M, y: 1.95, w: 6.2, h: 4.2, fs: 22 });
   oled(s, "roll17", { x: 7.3, y: 2.0, w: 5.45 }, "One player's screen: D20, 17.");
   oled(s, "roll20", { x: 7.3, y: 3.9, w: 5.45 }, "The other player's screen: D20, 20.");
 }
@@ -896,10 +904,10 @@ Thank the parents and co-pilots, the KidzMash organisers and volunteers.
 
 ⏱️ TIME: 4 minutes.`, "Wrap");
   bullets(s, ["You made a computer blink", "You read a button with a hidden resistor", "You talked to a screen over two wires",
-    "You drew a dragon on your own screen", "You fixed your own bugs"], { x: M, y: 1.95, w: 7.0, h: 3.6, fs: 26 });
+    "You drew a dragon on your own screen", "You fixed your own bugs"], { x: M, y: 1.95, w: 7.0, h: 3.6, fs: 22 });
   oled(s, "dragon_title", { x: 7.9, y: 2.0, w: 4.85 }, "The finished dice bag's screen: dragon and KidzMash D20.");
   questTag(s, "Quest complete!");
-  card(s, "BIG IDEA", "Gadgets aren't magic. You can build them.", { x: M, y: 5.75, w: 12.1, h: 1.1, fs: 28 });
+  card(s, "BIG IDEA", "Gadgets aren't magic. You can build them.", { x: M, y: 5.75, w: 12.1, h: 1.1, fs: 24 });
 }
 { // 38 Take it home
   const s = content("TAKE IT HOME", "The kit is yours: keep building", `
@@ -913,10 +921,10 @@ Unplug and pack: "Board, screen and wires can stay on the breadboard. Unplug the
 
 📝 TODO: Add where parents can buy the parts and the rough kit cost (from your bill of materials), or say "ask Chris" here. The handout's hardware checklist lists every part.`, "Wrap");
   table(s, [["Quest", "Build"], ["Core", "Advantage: roll 2 D20s, keep the higher"], ["Level up", "Add a D100 to the dice bag"],
-    ["Boss level", "Roll history and average on screen"]], { x: M, y: 1.95, w: 8.0, fs: 24, rowH: 0.8 }, [2.2, 5.8]);
-  s.addText(LINK, { x: M, y: 5.5, w: 8.0, h: 0.5, fontFace: MONO, fontSize: 20, color: K.muted, margin: 0, isTextBox: true,
+    ["Boss level", "Roll history and average on screen"]], { x: M, y: 1.95, w: 8.0, fs: 20, rowH: 0.8 }, [2.2, 5.8]);
+  s.addText(LINK, { x: M, y: 5.5, w: 8.0, h: 0.5, fontFace: MONO, fontSize: 16, color: K.muted, margin: 0, isTextBox: true,
     objectName: "Handout link", hyperlink: { url: "https://" + LINK } });
-  card(s, "DO THIS", "Ask your gadget a new question: what will you control next?", { x: 9.0, y: 1.95, w: 3.75, h: 3.1, fs: 24 });
+  card(s, "DO THIS", "Ask your gadget a new question: what will you control next?", { x: 9.0, y: 1.95, w: 3.75, h: 3.1, fs: 20 });
 }
 
 (async () => {
