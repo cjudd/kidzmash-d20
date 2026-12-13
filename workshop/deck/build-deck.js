@@ -44,7 +44,7 @@ const pres = new pptxgen();
 pres.layout = "LAYOUT_WIDE"; // 13.333 x 7.5
 pres.theme = { headFontFace: HEAD, bodyFontFace: BODY };
 pres.title = "Roll for Initiative: Build Your Own Digital D20";
-pres.author = "Christopher Judd";
+pres.author = "Christopher M. Judd";
 const W = 13.333, M = 0.6;
 
 pres.defineSlideMaster({ title: "Dark", background: { color: K.deep },
@@ -235,14 +235,16 @@ Cut line: if setup overruns, Part 5's core shrinks to the D6 and the D20 and the
 ☐ Handout page live at ${LINK} (GitHub Pages turned on for /docs).
 ☐ 20 printed co-pilot cards, one per seat.
 ☐ Demo dice bag powered, ready to power-cycle for the dragon intro (slide 2).
+☐ Font: the speaker name on this slide uses Rastanty Cortez. Install it before you embed fonts, or PowerPoint swaps in a plain font.
 ☐ Font: this deck uses JetBrains Mono NL for code. Install it from https://www.jetbrains.com/lp/mono/ (the NL files are in the download). Without it, code falls back to Consolas.
 ☐ Images still to insert: slides 2, 3, 5 (ESP32 and OLED), 7, 18 (two), 32.
 
 📝 TODO: Insert the photos marked IMAGE on slides 2, 3, 5, 7, 18 and 32, then check each one's alt text. Embed fonts (File → Options → Save → Embed fonts) and run the Accessibility Checker before presenting.`, "Opening");
   s.addText("Code a dragon onto a tiny screen, then roll dice with it", { x: M, y: 3.75, w: 7.2, h: 1.0, fontFace: BODY,
     fontSize: 26, color: "FFFFFF", margin: 0, isTextBox: true, objectName: "Hook", valign: "top" });
-  s.addText([{ text: "KidzMash 2027", options: { breakLine: true } }, { text: "Christopher Judd" }],
-    { x: M, y: 5.4, w: 6, h: 0.9, fontFace: BODY, fontSize: 22, color: "D9E2E6", margin: 0, isTextBox: true, objectName: "Event and speaker" });
+  s.addText("KidzMash 2027", { x: M, y: 5.2, w: 6, h: 0.45, fontFace: BODY, fontSize: 22, color: "D9E2E6", margin: 0, isTextBox: true, objectName: "Event" });
+  // Chris's signature font. Install Rastanty Cortez on the presenting machine and embed fonts on save.
+  s.addText("Christopher M. Judd", { x: M, y: 5.7, w: 7, h: 0.9, fontFace: "Rastanty Cortez", fontSize: 36, color: "FFFFFF", margin: 0, isTextBox: true, objectName: "Speaker", valign: "top" });
   img(s, "oled/dragon_title.png", { x: 8.3, y: 2.5, w: 4.5, h: 4.5 * 320 / 1088 },
     "The finished dice bag's screen: a pixel-art dragon next to the words KidzMash D20.");
 }
