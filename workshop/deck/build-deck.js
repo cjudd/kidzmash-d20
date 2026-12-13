@@ -599,7 +599,7 @@ Listen in on two or three pairs. Expected answer: "The hidden resistor holds the
 
 Read the diagram aloud slowly. Co-pilots read it again at the table, one row at a time.
 
-⚠️ WATCH OUT: A button has four legs joined in pairs. Use two legs that are diagonally opposite and it always works.
+⚠️ WATCH OUT: Our small buttons have four legs, joined in pairs inside. The button sits on one side of the breadboard with its legs in two rows, one empty row between. If the light is always on, the joined legs ended up in different rows: turn the button a quarter turn.
 
 ⚠️ WATCH OUT: LED backwards = no light, no damage. Long leg to the pin.
 
@@ -624,9 +624,9 @@ Read the diagram aloud slowly. Co-pilots read it again at the table, one row at 
 build(2, "Wire ROLL and make the light obey", ["Unplug the USB cable", "Wire ROLL: pin D5 to GND rail", "Wire white LED: long leg to D7",
   "Plug in and upload 02_button_led", "Hold ROLL"], "button",
   [[{ text: "Level up: ", b: true }, { text: "press once on, again off." }], [{ text: "Boss: ", b: true }, { text: "count presses in the Serial Monitor." }]], `
-🧪 LAB: Helpers check: USB unplugged while wiring; one GND pin wired to the blue rail; button on diagonal legs; LED long leg in D7's row; light on only while held.
+🧪 LAB: Helpers check: USB unplugged while wiring; one GND pin wired to the blue rail; button legs in rows 7 and 9; LED long leg in D7's row; light on only while held.
 
-⚠️ WATCH OUT: Light stays on all the time: the button is on two legs that are already joined. Turn it 90 degrees or use diagonal legs.
+⚠️ WATCH OUT: Light stays on all the time: the button's joined legs are in different rows. Pull it out, turn it a quarter turn, push it back in.
 
 ⚠️ WATCH OUT: Boss level finishers will see the count jump by 2 or 3 per press: that's button bounce. Ask them why; tell them Project 4 handles it with a short wait.
 
@@ -635,7 +635,7 @@ Stuck more than 2 minutes: check the wiring with the co-pilot card's table, then
 ⏱️ TIME: 10 minutes. Target: by 0:40 every white LED lights while ROLL is held.
 
 🔄 TRANSITION: "Lights off, eyes up. Next we make the gadget talk with words."`,
-  { stuck: "Light always on? Use the button's diagonal legs." });
+  { stuck: "Light always on? Turn the button a quarter turn." });
 
 // ======================================================================
 // PART 3 · HELLO KIDZMASH
