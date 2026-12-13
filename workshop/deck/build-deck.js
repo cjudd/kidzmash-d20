@@ -18,6 +18,8 @@ const K = {
   kw: "0033B3", str: "056A14", num: "1750EB", field: "871094", code: "080808",
 };
 const HEAD = "Cambria", BODY = "Calibri", MONO = "JetBrains Mono NL";
+// Tabletop look: free OFL font from Google Fonts; ink and rust read well on parchment.
+const FANTASY = "Cinzel Decorative", INK = "3B2412", RUST = "8A3B12";
 const THEME = {
   name: "Personal", headFontFace: HEAD, bodyFontFace: BODY,
   colors: { dk1: K.ink, lt1: "FFFFFF", dk2: K.deep, lt2: K.panel, accent1: K.accent, accent2: "2A9D4B",
@@ -50,6 +52,9 @@ const W = 13.333, M = 0.6;
 pres.defineSlideMaster({ title: "Dark", background: { color: K.deep },
   objects: [{ placeholder: { options: { name: "title", type: "title", x: M, y: 1.6, w: 7.4, h: 2.0,
     fontFace: HEAD, fontSize: 48, bold: true, color: "FFFFFF", valign: "bottom", align: "left", margin: 0 }, text: "" } }] });
+pres.defineSlideMaster({ title: "Quest", background: { path: asset("fantasy/parchment.jpg") },
+  objects: [{ placeholder: { options: { name: "title", type: "title", x: M + 0.35, y: 1.25, w: 7.6, h: 1.9,
+    fontFace: FANTASY, fontSize: 54, bold: true, color: INK, valign: "bottom", align: "left", margin: 0 }, text: "" } }] });
 pres.defineSlideMaster({ title: "Content", background: { color: K.bg },
   objects: [{ placeholder: { options: { name: "title", type: "title", x: M, y: 0.72, w: W - 2 * M, h: 1.05,
     fontFace: HEAD, fontSize: 36, bold: true, color: K.deep, valign: "top", align: "left", margin: 0 }, text: "" } }] });
@@ -66,6 +71,17 @@ function content(eyebrow, headline, notes, section) {
     charSpacing: 1.5, color: K.accent, margin: 0, isTextBox: true, objectName: "Eyebrow" });
   s.addNotes(notes.trim());
   return s;
+}
+function questTitle(headline, notes, section) {
+  const s = pres.addSlide({ masterName: "Quest", sectionTitle: sec(section) });
+  s.addText(headline, { placeholder: "title" });
+  s.addNotes(notes.trim());
+  return s;
+}
+function questTag(s, text) {
+  img(s, "fantasy/parchment-tag.png", { x: W - M - 2.7, y: 0.1, w: 2.7, h: 0.54, name: D() });
+  s.addText(text, { x: W - M - 2.7, y: 0.1, w: 2.7, h: 0.54, fontFace: FANTASY, fontSize: 18, bold: true, color: INK,
+    align: "center", valign: "middle", margin: 0, isTextBox: true, objectName: "Quest tag" });
 }
 function dark(headline, notes, section) {
   const s = pres.addSlide({ masterName: "Dark", sectionTitle: sec(section) });
@@ -169,6 +185,7 @@ function table(s, rows, o, colW) {
 // Mission map strip (kids-workshop §6): 5 quests, the current one highlighted.
 const QUESTS = ["Blink", "Button", "Screen", "Roll", "Dice bag"];
 function strip(s, current, o = {}) {
+  questTag(s, current ? `Quest ${current} of 5` : "Your quest");
   const y = o.y || 6.62, h = 0.56, gap = 0.18, w = o.w || 1.86, x0 = o.x || (W - M - (w * 5 + gap * 4));
   QUESTS.forEach((q, i) => {
     const on = i + 1 === current, done = i + 1 < current;
@@ -206,7 +223,7 @@ function build(p, headline, stepList, expectId, doneEarly, notes, extra = {}) {
 // OPENING
 // ======================================================================
 { // 1 Title
-  const s = dark("Roll for Initiative", `
+  const s = questTitle("Roll for Initiative", `
 Welcome everyone as they come in. While kids and parents start the installs from the co-pilot card, say: "Today you're going to build a real dice roller: a tiny computer, a screen, buttons and lights. And it comes home with you."
 
 Point at the screen: "That dragon is the start-up screen of the gadget you'll finish today."
@@ -235,17 +252,26 @@ Cut line: if setup overruns, Part 5's core shrinks to the D6 and the D20 and the
 ☐ Handout page live at ${LINK} (GitHub Pages turned on for /docs).
 ☐ 20 printed co-pilot cards, one per seat.
 ☐ Demo dice bag powered, ready to power-cycle for the dragon intro (slide 2).
+☐ Font: titles and quest tags use Cinzel Decorative (free, from Google Fonts). Install it before you embed fonts.
 ☐ Font: the speaker name on this slide uses Rastanty Cortez. Install it before you embed fonts, or PowerPoint swaps in a plain font.
 ☐ Font: this deck uses JetBrains Mono NL for code. Install it from https://www.jetbrains.com/lp/mono/ (the NL files are in the download). Without it, code falls back to Consolas.
 ☐ Images still to insert: slides 2, 3, 5 (ESP32 and OLED), 7, 18 (two), 32.
 
 📝 TODO: Insert the photos marked IMAGE on slides 2, 3, 5, 7, 18 and 32, then check each one's alt text. Embed fonts (File → Options → Save → Embed fonts) and run the Accessibility Checker before presenting.`, "Opening");
-  s.addText("Code a dragon onto a tiny screen, then roll dice with it", { x: M, y: 3.75, w: 7.2, h: 1.0, fontFace: BODY,
-    fontSize: 26, color: "FFFFFF", margin: 0, isTextBox: true, objectName: "Hook", valign: "top" });
-  s.addText("KidzMash 2027", { x: M, y: 5.2, w: 6, h: 0.45, fontFace: BODY, fontSize: 22, color: "D9E2E6", margin: 0, isTextBox: true, objectName: "Event" });
+  s.addShape(pres.shapes.RECTANGLE, { x: 0.3, y: 0.3, w: W - 0.6, h: 7.5 - 0.6, fill: { type: "none" },
+    line: { color: RUST, width: 3 }, objectName: D() });
+  s.addShape(pres.shapes.RECTANGLE, { x: 0.42, y: 0.42, w: W - 0.84, h: 7.5 - 0.84, fill: { type: "none" },
+    line: { color: RUST, width: 1 }, objectName: D() });
+  s.addText("A KIDZMASH QUEST FOR BRAVE MAKERS", { x: M + 0.35, y: 0.95, w: 7.6, h: 0.4, fontFace: BODY, fontSize: 18,
+    bold: true, charSpacing: 2, color: RUST, margin: 0, isTextBox: true, objectName: "Eyebrow" });
+  s.addText("Code a dragon onto a tiny screen, then roll dice with it", { x: M + 0.35, y: 3.35, w: 7.4, h: 1.0, fontFace: BODY,
+    fontSize: 26, color: INK, margin: 0, isTextBox: true, objectName: "Hook", valign: "top" });
+  s.addText("KidzMash 2027", { x: M + 0.35, y: 4.95, w: 6, h: 0.45, fontFace: BODY, fontSize: 22, color: RUST, margin: 0, isTextBox: true, objectName: "Event" });
   // Chris's signature font. Install Rastanty Cortez on the presenting machine and embed fonts on save.
-  s.addText("Christopher M. Judd", { x: M, y: 5.7, w: 7, h: 0.9, fontFace: "Rastanty Cortez", fontSize: 36, color: "FFFFFF", margin: 0, isTextBox: true, objectName: "Speaker", valign: "top" });
-  img(s, "oled/dragon_title.png", { x: 8.3, y: 2.5, w: 4.5, h: 4.5 * 320 / 1088 },
+  s.addText("Christopher M. Judd", { x: M + 0.35, y: 5.45, w: 7, h: 0.9, fontFace: "Rastanty Cortez", fontSize: 40, color: INK, margin: 0, isTextBox: true, objectName: "Speaker", valign: "top" });
+  img(s, "fantasy/d20.png", { x: 8.55, y: 0.7, w: 4.1, h: 4.1 },
+    "A red twenty-sided die with gold numbers, showing 20.");
+  img(s, "oled/dragon_title.png", { x: 8.6, y: 5.25, w: 4.0, h: 4.0 * 320 / 1088 },
     "The finished dice bag's screen: a pixel-art dragon next to the words KidzMash D20.");
 }
 { // 2 Hook
@@ -866,6 +892,7 @@ Thank the parents and co-pilots, the KidzMash organisers and volunteers.
   bullets(s, ["You made a computer blink", "You read a button with a hidden resistor", "You talked to a screen over two wires",
     "You drew a dragon on your own screen", "You fixed your own bugs"], { x: M, y: 1.95, w: 7.0, h: 3.6, fs: 26 });
   oled(s, "dragon_title", { x: 7.9, y: 2.0, w: 4.85 }, "The finished dice bag's screen: dragon and KidzMash D20.");
+  questTag(s, "Quest complete!");
   card(s, "BIG IDEA", "Gadgets aren't magic. You can build them.", { x: M, y: 5.75, w: 12.1, h: 1.1, fs: 28 });
 }
 { // 38 Take it home
