@@ -12,9 +12,12 @@ const { applyTheme } = require(path.join(SK, "scripts/apply_theme.js"));
 const asset = (p) => path.join(A, p);
 
 // ---------- palette (personal-presentation-style §3 defaults) ----------
+// CodeMash / KidzMash palette, sampled from the CodeMash logo (orange F58021, lime 8CC63F, black, gear blue 29ABE2).
+// White on orange is only 2.6:1, so orange is a fill with black text, and orange TEXT uses the darker cmText (5.2:1).
 const K = {
-  bg: "FFFFFF", deep: "173B4F", ink: "1F2A30", accent: "0E7C9B", hi: "E8590C", hiText: "B5420A",
-  muted: "5A6670", panel: "EEF1F3", def: "D6ECF3", warn: "FFD27A", ok: "B9E3A0", light: "D6ECF3",
+  bg: "FFFFFF", deep: "141414", ink: "1F1F1F", accent: "B84A00", hi: "F26522", hiText: "B5420A",
+  muted: "595959", panel: "F2F2F0", def: "D4EEF9", warn: "FDD9B5", ok: "DCEFC4", light: "D4EEF9",
+  cm: "F58021", lime: "8CC63F", blue: "29ABE2",
   kw: "0033B3", str: "056A14", num: "1750EB", field: "871094", code: "080808",
 };
 const HEAD = "Cambria", BODY = "Calibri", MONO = "JetBrains Mono NL";
@@ -22,7 +25,7 @@ const HEAD = "Cambria", BODY = "Calibri", MONO = "JetBrains Mono NL";
 const FANTASY = "Cinzel Decorative", INK = "3B2412", RUST = "8A3B12";
 const THEME = {
   name: "Personal", headFontFace: HEAD, bodyFontFace: BODY,
-  colors: { dk1: K.ink, lt1: "FFFFFF", dk2: K.deep, lt2: K.panel, accent1: K.accent, accent2: "2A9D4B",
+  colors: { dk1: K.ink, lt1: "FFFFFF", dk2: K.deep, lt2: K.panel, accent1: K.accent, accent2: K.lime,
     accent3: K.def, accent4: K.warn, accent5: K.ok, accent6: K.muted, hlink: K.muted, folHlink: K.muted },
 };
 
@@ -50,13 +53,13 @@ pres.author = "Christopher M. Judd";
 const W = 13.333, M = 0.6;
 
 pres.defineSlideMaster({ title: "Dark", background: { color: K.deep },
-  objects: [{ placeholder: { options: { name: "title", type: "title", x: M, y: 1.6, w: 7.4, h: 2.0,
+  objects: [{ rect: { x: 0, y: 0, w: W, h: 0.14, fill: { color: K.cm } } }, { rect: { x: 0, y: 0.14, w: W, h: 0.05, fill: { color: K.lime } } },{ placeholder: { options: { name: "title", type: "title", x: M, y: 1.6, w: 7.4, h: 2.0,
     fontFace: HEAD, fontSize: 48, bold: true, color: "FFFFFF", valign: "bottom", align: "left", margin: 0 }, text: "" } }] });
 pres.defineSlideMaster({ title: "Quest", background: { path: asset("fantasy/parchment.jpg") },
   objects: [{ placeholder: { options: { name: "title", type: "title", x: M + 0.35, y: 1.25, w: 7.6, h: 1.9,
     fontFace: FANTASY, fontSize: 54, bold: true, color: INK, valign: "bottom", align: "left", margin: 0 }, text: "" } }] });
 pres.defineSlideMaster({ title: "Content", background: { color: K.bg },
-  objects: [{ placeholder: { options: { name: "title", type: "title", x: M, y: 0.72, w: W - 2 * M, h: 1.05,
+  objects: [{ rect: { x: 0, y: 0, w: W, h: 0.12, fill: { color: K.cm } } }, { rect: { x: 0, y: 0.12, w: W, h: 0.04, fill: { color: K.lime } } },{ placeholder: { options: { name: "title", type: "title", x: M, y: 0.72, w: W - 2 * M, h: 1.05,
     fontFace: HEAD, fontSize: 30, bold: true, color: K.deep, valign: "top", align: "left", margin: 0 }, text: "" } }] });
 
 let deco = 0;
@@ -92,17 +95,34 @@ function dark(headline, notes, section) {
 const CARD_FILL = { DEFINITION: K.def, "WORD TO KNOW": K.def, "WATCH OUT": K.warn, "NOT WORKING?": K.warn,
   "DO THIS": K.ok, "IT WORKS WHEN": K.ok, "BIG IDEA": K.deep, "IN INDUSTRY": K.panel, "DONE EARLY?": K.panel,
   "MODERN PRACTICE": K.panel, "TRY IT": K.panel };
+// Every card: label 14 pt bold caps, body CARD_FS, top-aligned, height fitted to its text (o.h is a minimum).
+const CARD_FS = 18, CARD_LABEL = 14, CARD_PAD = 8;
+function cardHeight(lines, w, fs) {
+  const inner = w - 28 / 72;
+  let n = 0;
+  lines.forEach(ln => {
+    const parts = Array.isArray(ln) ? ln : [{ text: ln }];
+    let x = 0; n++;
+    parts.forEach(p => p.text.split(/(\s+)/).forEach(word => {
+      const ww = word.length * fs * (p.mono ? 0.6 : 0.5) / 72;
+      if (x + ww > inner && x > 0 && word.trim()) { n++; x = /\s/.test(word) ? 0 : ww; } else x += ww;
+    }));
+  });
+  return (2 * CARD_PAD + CARD_LABEL * 1.2 + 2 + n * fs * 1.2 + lines.length * 2) / 72 + 0.08;
+}
 function card(s, label, body, o) {
-  const fill = CARD_FILL[label], darkc = label === "BIG IDEA", c = darkc ? "FFFFFF" : K.ink;
-  const runs = [{ text: label, options: { fontFace: BODY, fontSize: 14, bold: true, charSpacing: 1.5, color: c, breakLine: true } }];
+  const fill = CARD_FILL[label], darkc = label === "BIG IDEA", c = darkc ? "FFFFFF" : K.ink, fs = CARD_FS;
+  const runs = [{ text: label, options: { fontFace: BODY, fontSize: CARD_LABEL, bold: true, charSpacing: 1.5, color: c, breakLine: true } }];
   const lines = Array.isArray(body) ? body : [body];
   lines.forEach((ln, i) => {
     const parts = Array.isArray(ln) ? ln : [{ text: ln }];
-    parts.forEach((p, j) => runs.push({ text: p.text, options: { fontFace: p.mono ? MONO : (darkc ? HEAD : BODY),
-      fontSize: o.fs || 20, bold: !!p.b, color: c, breakLine: j === parts.length - 1 && i < lines.length - 1 } }));
+    parts.forEach((p, j) => runs.push({ text: p.text, options: { fontFace: p.mono ? MONO : BODY,
+      fontSize: fs, bold: !!p.b, color: c, breakLine: j === parts.length - 1 && i < lines.length - 1 } }));
   });
-  s.addText(runs, { x: o.x, y: o.y, w: o.w, h: o.h, shape: pres.shapes.ROUNDED_RECTANGLE, rectRadius: 0.08,
-    fill: { color: fill }, margin: [8, 14, 8, 14], valign: "middle", paraSpaceAfter: 2, objectName: `Card ${label}` });
+  const h = Math.max(cardHeight(lines, o.w, fs), o.minH || 0);
+  s.addText(runs, { x: o.x, y: o.y, w: o.w, h, shape: pres.shapes.ROUNDED_RECTANGLE, rectRadius: 0.08,
+    fill: { color: fill }, margin: [CARD_PAD, 14, CARD_PAD, 14], valign: "top", paraSpaceAfter: 2, objectName: `Card ${label}` });
+  return h;
 }
 // C++ tokens in IntelliJ Light colours (style §3)
 const KW = new Set("const int void if else for return bool true false while long unsigned char String".split(" "));
@@ -180,7 +200,7 @@ function table(s, rows, o, colW) {
   const body = rows.slice(1).map((r, ri) => r.map(c => ({ text: c, options: { fill: { color: ri % 2 ? K.panel : K.bg },
     fontFace: /^GPIO|^3V3|^GND|^0x/.test(c) ? MONO : BODY } })));
   s.addTable([hdr, ...body], { x: o.x, y: o.y, w: o.w, colW, fontFace: BODY, fontSize: o.fs || 18, color: K.ink,
-    border: { type: "solid", color: "A0ACAA", pt: 0.75 }, margin: [5, 10, 5, 10], valign: "middle", rowH: o.rowH });
+    border: { type: "solid", color: "BFBFBF", pt: 0.75 }, margin: [5, 10, 5, 10], valign: "middle", rowH: o.rowH });
 }
 // Mission map strip (kids-workshop §6): 5 quests, the current one highlighted.
 const QUESTS = ["Blink", "Button", "Screen", "Roll", "Dice bag"];
@@ -190,7 +210,7 @@ function strip(s, current, o = {}) {
   QUESTS.forEach((q, i) => {
     const on = i + 1 === current, done = i + 1 < current;
     s.addText(`${i + 1}  ${q}`, { x: x0 + i * (w + gap), y, w, h, shape: pres.shapes.ROUNDED_RECTANGLE, rectRadius: 0.1,
-      fill: { color: on ? K.deep : (done ? K.def : K.panel) }, color: on ? "FFFFFF" : K.ink, fontFace: BODY,
+      fill: { color: on ? K.cm : (done ? K.ok : K.panel) }, color: K.ink, fontFace: BODY,
       fontSize: 16, bold: on, align: "center", valign: "middle", margin: 0, objectName: `Quest ${i + 1}${on ? " (now)" : ""}` });
   });
 }
@@ -233,10 +253,12 @@ function pinArrow(s, cb, line, wb, pin) {
 // Build-step slide (style §4.11)
 function build(p, headline, stepList, expectId, doneEarly, notes, extra = {}) {
   const s = content(`PART ${p} · BUILD IT`, headline, notes, sec(`Part ${p}`));
-  steps(s, stepList, { x: M, y: 1.75, w: 6.6, h: 2.3, fs: 18, gap: 4 });
-  card(s, "IT WORKS WHEN", EXPECT[expectId], { x: M, y: 4.1, w: 6.6, h: 0.95, fs: 16 });
-  card(s, "DONE EARLY?", doneEarly, { x: M, y: 5.12, w: 6.6, h: 1.0, fs: 16 });
-  if (extra.stuck) card(s, "NOT WORKING?", extra.stuck, { x: M, y: 6.2, w: 6.6, h: 0.85, fs: 16 });
+  steps(s, stepList, { x: M, y: 1.7, w: 6.6, h: 2.05, fs: 18, gap: 4 });
+  let cy = 3.85;
+  cy += card(s, "IT WORKS WHEN", EXPECT[expectId], { x: M, y: cy, w: 6.6 }) + 0.08;
+  cy += card(s, "DONE EARLY?", doneEarly, { x: M, y: cy, w: 6.6 }) + 0.08;
+  if (extra.stuck) cy += card(s, "NOT WORKING?", extra.stuck, { x: M, y: cy, w: 6.6 });
+  if (cy > 7.3) console.warn(`build slide ${headline}: cards end at ${cy.toFixed(2)} in`);
   wiring(s, p, { x: 7.4, y: 1.5, w: 5.5, h: 5.75 }, p === 1 ?
     "The ESP8266 board on the breadboard. The blue light on the board is already wired to D4, so Project 1 needs no wires." : undefined);
   return s;
@@ -349,7 +371,7 @@ Read the four lines aloud with energy. Point at the strip: "This strip shows up 
   strip(s, 0);
 }
 { // 4 Safety
-  const s = content("SAFETY · BEFORE YOU START", "Five habits keep you and your board safe", `
+  const s = content("SAFETY · BEFORE YOU START", "Six habits keep you and your board safe", `
 Say each rule with its why, before anyone opens a bag.
 
 1. Unplug before you rewire: a wire in the wrong hole while powered can short the board.
@@ -357,22 +379,21 @@ Say each rule with its why, before anyone opens a bag.
 3. Screen to 3V3, not 5V: this board runs on 3.3 volts.
 4. The screen is glass: hold it by the edges.
 5. Hot or smelly? Unplug and raise your hand.
-
-The LED card: "Our white and blue LEDs skip the resistor only because this board is 3.3 volts and these LEDs need about 3 volts. With red or green LEDs, or a 5-volt board like an Arduino Uno, you always add a 220 to 330 ohm resistor."
+6. The LED card: "Our white and blue LEDs skip the resistor only because this board is 3.3 volts and these LEDs need about 3 volts. With red or green LEDs, or a 5-volt board like an Arduino Uno, you always add a 220 to 330 ohm resistor."
 
 ⚠️ WATCH OUT: Helpers watch for wires plugged into the power rail by mistake, cables yanked out with the board still attached, and kids pressing on the OLED glass.
 
 ⏱️ TIME: 2 minutes.`, "Opening");
-  const rules = [["Unplug the USB cable before you move a wire", K.ok], ["Never wire 3V3 straight to GND: short circuit!", K.warn],
-    ["Screen goes on 3V3, never 5V", K.ok], ["Hold the screen by its edges: it's glass", K.ok], ["Hot or smelly? Unplug and raise your hand", K.ok]];
-  rules.forEach(([t, f], i) => {
-    const x = M + (i % 2) * 6.15, y = 1.9 + Math.floor(i / 2) * 1.2;
-    s.addText([{ text: f === K.warn ? "WATCH OUT" : "DO THIS", options: { fontSize: 14, bold: true, charSpacing: 1.5, breakLine: true } },
-      { text: t, options: { fontSize: 20 } }], { x, y, w: 5.95, h: 1.05, shape: pres.shapes.ROUNDED_RECTANGLE, rectRadius: 0.08,
-      fill: { color: f }, color: K.ink, fontFace: BODY, margin: [6, 14, 6, 14], valign: "middle", objectName: `Rule ${i + 1}` });
+  const rules = [["DO THIS", "Unplug the USB cable before you move a wire"], ["WATCH OUT", "Never wire 3V3 straight to GND: that's a short circuit"],
+    ["DO THIS", "Plug the screen into 3V3, never 5V"], ["DO THIS", "Hold the screen by its edges: it's glass"],
+    ["DO THIS", "Hot or smelly? Unplug and raise your hand"], ["WATCH OUT", "No resistor is OK only for our white and blue LEDs on this 3.3 V board. Red or green LEDs, or a 5 V board? Add a 220–330 Ω resistor"]];
+  const cw = 5.95, rowH = [0, 2, 4].map(i => Math.max(cardHeight([rules[i][1]], cw, CARD_FS), cardHeight([rules[i + 1][1]], cw, CARD_FS)));
+  let ry = 1.95;
+  rules.forEach(([label, t], i) => {
+    const r = Math.floor(i / 2);
+    card(s, label, t, { x: M + (i % 2) * 6.15, y: ry, w: cw, minH: rowH[r] });
+    if (i % 2) ry += rowH[r] + 0.2;
   });
-  card(s, "WATCH OUT", "No resistor on our LEDs works only for white or blue LEDs on a 3.3 V board. Red, green or 5 V? Add a 220–330 Ω resistor.",
-    { x: M + 6.15, y: 4.3, w: 5.95, h: 2.4, fs: 18 });
 }
 { // 5 Kit
   const s = content("MEET YOUR KIT", "Seven parts make one dice bag", `
